@@ -1,0 +1,38 @@
+schema_version = "1.4"
+artifacts = [{ source = "/workspace/answer.json", destination = "answer.json" }]
+
+[task]
+name = "vle/phys-ct-geometry-001"
+version = "0.2.0"
+description = "Recover scan geometry and readout orientations from 32 remapped, gain-distorted sums of measured X-ray windows and an unregistered CT stack."
+keywords = ["vle", "physics", "synchrotron", "tomography", "inverse-geometry", "multi-image"]
+
+[metadata]
+benchmark = "Vision's Last Exam (VLE)"
+domain = "D01 Physical Sciences"
+capability = "III. Super-Decoding"
+modality = "multi_image"
+source_platform = "github"
+source_id = "TomographicImaging/CIL-Data@5affe9b1c3bd20b28aee7756aa968d7c2a9eeff4/24737_fd_normalised.nxs"
+source_license = "Apache-2.0"
+face_policy = "strict_zero_face"
+audio_removed = true
+image_count = 83
+image_resolution = "128x128 (48 slices), 160x48 (3 calibration views), 48x26 (32 integrated windows)"
+reward_rule = "1 iff all 96 records (view, left column, top row, horizontal and vertical reflections) grouped into 32 unordered triples are exact. Otherwise 0."
+
+[agent]
+timeout_sec = 7200
+
+[environment]
+build_timeout_sec = 600
+cpus = 2
+memory_mb = 4096
+storage_mb = 4096
+workdir = "/workspace"
+network_mode = "public"
+
+[verifier]
+timeout_sec = 120
+environment_mode = "shared"
+user = "root"

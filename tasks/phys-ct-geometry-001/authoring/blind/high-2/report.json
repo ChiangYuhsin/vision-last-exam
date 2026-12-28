@@ -1,0 +1,10 @@
+{
+  "valid_format": false,
+  "reward": 0,
+  "correct": 0,
+  "correct_records": 0,
+  "view_hits": 0,
+  "continuous_score": 0.0,
+  "record_accuracy": 0.0,
+  "error": "FileNotFoundError"
+}
