@@ -1,0 +1,82 @@
+{
+  "harbor": "0.31.0",
+  "engine": "rootless Docker",
+  "command": "harbor run -p tasks/phys-pour-increments-001 --agent <agent> --cpus ignore --jobs-dir <jobs> --job-name <job>",
+  "memory_mb": 4096,
+  "independent_network_none_input_hashes": {
+    "array.wav": "563c9bbf31a89d3c69fce3f0f4535c6e5a6da7e6b41e3c21dbc204f05a483ef9",
+    "optics.avi": "0a23dbb3a2a01ba386657b1698e912fc9138f0ae6ca8766aef373f8743945215",
+    "reference.wav": "734a81f8503f5ba8d4a64a0ba3fc821a547518b43c54648ed8e3c018ed94777b"
+  },
+  "task_files_sha256": {
+    "NOTICE": "7ceb12261c5c0b318d5d413100e61293eeaf50056fb7c98b0a2cf8abc317ab35",
+    "environment/Dockerfile": "51f4e32cd301aa5153e2320e3a4c6c643f7d5a9fabc07b571a2fd6bd65e7c379",
+    "environment/assets/array.wav": "563c9bbf31a89d3c69fce3f0f4535c6e5a6da7e6b41e3c21dbc204f05a483ef9",
+    "environment/assets/optics.avi": "0a23dbb3a2a01ba386657b1698e912fc9138f0ae6ca8766aef373f8743945215",
+    "environment/assets/reference.wav": "734a81f8503f5ba8d4a64a0ba3fc821a547518b43c54648ed8e3c018ed94777b",
+    "instruction.md": "8df454a9b23e0d7f08d73a1f957364f310f37c4d4627fbd3c1b00985dc7750f1",
+    "solution/decode.py": "e2e18aedfced4b5393dfec84bf8fc239eca280e8a07d2e12c01d18f136f25498",
+    "solution/ridge.py": "cac9c9ada2a13494ac66e75c6c0c9f64347bddad6136629317243fccfc38d810",
+    "solution/solve.sh": "a04a766783f5cbde6c957a8607e05927e89bfa303a708134d3f4292205b81330",
+    "solution/unmix.py": "1f9e84b44bd6154cb162e8315e1cf6bc93da03b6da8b42166b99ec37b0e16eff",
+    "solution/vision.py": "6ee1705403c5a0dd0f9cc8848cce9cbad435d95faa87cc9df705af34708d54d3",
+    "task.toml": "5b5ad544fb93b3d9f3b77e6b592c8432fabe4da5891861d550f287e832971c92",
+    "tests/evaluate.py": "a1e2632cd1a4d41bd6c46e8c94dc6b2f570b326df01b3ad9af06885116745da6",
+    "tests/gt.json": "e5728b602155f97e30efc42914d6ecde4ca4476e36d3df60fc88e17786375c4a",
+    "tests/test.sh": "ec06904ff15e5d151c777fd2b5b488033bcf021f92d81bd3d7f5fab83f8e8dcc"
+  },
+  "jobs": [
+    {
+      "job": "nop-wave1",
+      "agent": "nop",
+      "mean": 0.0,
+      "n_completed_trials": 1,
+      "n_errored_trials": 0,
+      "n_retries": 0,
+      "report_sha256": "3a76b792c9bf6d643e9ffca41ac2c3eb22aabe6b75166cd36a8a162839801ace",
+      "correct_points": 0,
+      "skipped_os_check": true,
+      "optional_download_failed": true
+    },
+    {
+      "job": "nop-wave2",
+      "agent": "nop",
+      "mean": 0.0,
+      "n_completed_trials": 1,
+      "n_errored_trials": 0,
+      "n_retries": 0,
+      "report_sha256": "3a76b792c9bf6d643e9ffca41ac2c3eb22aabe6b75166cd36a8a162839801ace",
+      "correct_points": 0,
+      "skipped_os_check": true,
+      "optional_download_failed": true
+    },
+    {
+      "job": "oracle-wave1",
+      "agent": "oracle",
+      "mean": 1.0,
+      "n_completed_trials": 1,
+      "n_errored_trials": 0,
+      "n_retries": 0,
+      "report_sha256": "11677f4e94b136a4de703429f05377e08453da9dad13182dbe732c7952ab23fd",
+      "correct_points": 12,
+      "skipped_os_check": true,
+      "optional_download_failed": false,
+      "median_error_ml": 4.9399999999999995,
+      "maximum_error_ml": 11.899
+    },
+    {
+      "job": "oracle-wave2",
+      "agent": "oracle",
+      "mean": 1.0,
+      "n_completed_trials": 1,
+      "n_errored_trials": 0,
+      "n_retries": 0,
+      "report_sha256": "11677f4e94b136a4de703429f05377e08453da9dad13182dbe732c7952ab23fd",
+      "correct_points": 12,
+      "skipped_os_check": true,
+      "optional_download_failed": false,
+      "median_error_ml": 4.9399999999999995,
+      "maximum_error_ml": 11.899
+    }
+  ]
+}
