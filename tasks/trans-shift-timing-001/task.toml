@@ -1,0 +1,39 @@
+schema_version = "1.4"
+artifacts = [{ source = "/workspace/answer.json", destination = "answer.json" }]
+
+[task]
+name = "vle/trans-shift-timing-001"
+version = "0.2.0"
+description = "Reunite motorcycle instrument close-ups with their source in longer three-channel engine mixes and time all indicated upshifts."
+keywords = ["vle", "acoustics", "motorcycles", "vibration", "audio-visual"]
+
+[metadata]
+benchmark = "Vision's Last Exam (VLE)"
+domain = "D06 Transportation & Aerospace"
+capability = "III. Super-Decoding"
+modality = "audio_visual"
+source_platform = "wikimedia_commons"
+source_id = "File:Slovenia Tour - Showing off (POV-RAW).webm"
+source_license = "CC-BY-3.0"
+face_policy = "strict_zero_face"
+audio_removed = false
+video_resolution = "128x120"
+video_fps = 59.94005994
+video_duration_sec = 47.714333
+reward_rule = "1 iff all 13 audio matches, signed source delays and upshift counts are exact, every audio start is within 0.08 s inclusive and every ordered display transition is within 0.15 s inclusive. Otherwise 0."
+
+[agent]
+timeout_sec = 7200
+
+[environment]
+build_timeout_sec = 600
+cpus = 2
+memory_mb = 4096
+storage_mb = 4096
+workdir = "/workspace"
+network_mode = "public"
+
+[verifier]
+timeout_sec = 120
+environment_mode = "shared"
+user = "root"

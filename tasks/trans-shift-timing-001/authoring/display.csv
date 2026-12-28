@@ -1,0 +1,14 @@
+video,first_frame_0based,last_frame_inclusive,first_pts_s,last_pts_s,initial_gear,final_gear,observed_sequence,upshifts,downshifts,up_last_old_to_first_new,down_last_old_to_first_new,visibility_and_uncertainty
+1,8950,9169,149.323,152.976,4,3,4>3,0,1,,9030-9032,Dim display. Gear 3 persists through frame 9169.
+2,7865,8084,131.221,134.875,4,3,4>3,0,1,,7900-7902,Reflection near 8025 briefly affects the digit. Gear 3 visible on either side.
+3,6433,6652,107.33,110.984,2,1,2>1,0,1,,6525-6527,Opening reflection. Initial gear read from adjacent frames including 6448. Frame 6526 already resembles 1.
+4,13865,14084,231.321,234.975,3,3,3>4>3,1,1,13923-13925,14044-14046,Frame 13924 still resembles 3. Reflections partly mask the old 4 shortly before the downshift.
+5,18436,18655,307.581,311.235,4,3,4>3,0,1,,18468-18470,Shadow and brief glare in the tail. Gear 3 is visible on either side and at the end.
+6,339,558,5.663,9.317,1,3,1>2>3,2,0,398-400|518-520,,LCD refresh mixes segments near 399 and 519. Both increases persist.
+7,9780,9999,163.17,166.823,3,3,3>4>3,1,1,9812-9814,9974-9976,Prior upshift completed before start. Frames 9771-9779 already show 3. Downshift near end.
+8,2420,2639,40.381,44.034,4,3,4>3,0,1,,2514-2516,Opening reflection. Gear 4 seen on adjacent frames 2428-2434. Glare near 2590-2615. Gear 3 seen on both sides.
+9,7165,7384,119.543,123.197,1,3,1>2>3,2,0,7296-7298|7350-7352,,Reflection affects approximately 7235-7265. Same gear 1 visible on each side. Both increases clearly separated.
+10,10662,10881,177.885,181.539,3,2,3>2,0,1,,10757-10759,Dim display. Gear 2 persists after the downshift.
+11,11860,12079,197.872,201.525,3,4,3>4,1,0,11964-11966,,Opening glare. First stable segment is 3. Next downshift at 12084-12086 is outside this window.
+12,13336,13555,222.496,226.149,2,2,2>3>2,1,1,13392-13394,13505-13507,Reflection shortly after the increase. Faint downshift at 13506. Frame 13510 gives a clearer new 2.
+13,1958,2177,32.673,36.326,3,4,3>4,1,0,2077-2079,,Reflection crosses the changing digit. Frame 2076 is clearer than 2077. New digit stable by 2079.

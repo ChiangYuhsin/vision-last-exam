@@ -1,0 +1,98 @@
+[
+  {
+    "audio": 10,
+    "delay": -10,
+    "start": 0.884,
+    "upshifts": []
+  },
+  {
+    "audio": 2,
+    "delay": 16,
+    "start": 0.695,
+    "upshifts": []
+  },
+  {
+    "audio": 6,
+    "delay": 11,
+    "start": 0.38,
+    "upshifts": []
+  },
+  {
+    "audio": 12,
+    "delay": -4,
+    "start": 1.462,
+    "upshifts": [
+      2.545
+    ]
+  },
+  {
+    "audio": 1,
+    "delay": -16,
+    "start": 0.931,
+    "upshifts": []
+  },
+  {
+    "audio": 8,
+    "delay": 14,
+    "start": 0.096,
+    "upshifts": [
+      1.157,
+      3.135
+    ]
+  },
+  {
+    "audio": 4,
+    "delay": -4,
+    "start": 1.547,
+    "upshifts": [
+      2.17
+    ]
+  },
+  {
+    "audio": 9,
+    "delay": -12,
+    "start": 1.991,
+    "upshifts": [
+      3.043
+    ]
+  },
+  {
+    "audio": 5,
+    "delay": 11,
+    "start": 1.666,
+    "upshifts": [
+      3.868,
+      4.724
+    ]
+  },
+  {
+    "audio": 11,
+    "delay": -10,
+    "start": 1.169,
+    "upshifts": []
+  },
+  {
+    "audio": 13,
+    "delay": 16,
+    "start": 0.216,
+    "upshifts": [
+      1.988
+    ]
+  },
+  {
+    "audio": 3,
+    "delay": -13,
+    "start": 0.046,
+    "upshifts": [
+      1.109
+    ]
+  },
+  {
+    "audio": 7,
+    "delay": -10,
+    "start": 1.162,
+    "upshifts": [
+      3.164
+    ]
+  }
+]

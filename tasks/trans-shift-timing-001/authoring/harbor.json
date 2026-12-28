@@ -1,0 +1,77 @@
+{
+  "harbor": "0.31.0",
+  "engine": "rootless Docker",
+  "command": "harbor run -p tasks/trans-shift-timing-001 --agent <agent> --cpus ignore --jobs-dir <jobs> --job-name <job>",
+  "memory_mb": 4096,
+  "independent_network_none_input_hashes": {
+    "engine.wav": "eb76f9cfbad835d456b571aeadffb0986b61c8c1c52d019efdb387b2ccbfb1de",
+    "mount.avi": "849eb6c06926107bffd38eef98ca8edf2f30b88120c5578a7ff5793da3fbf5e6"
+  },
+  "task_files_sha256": {
+    "NOTICE": "7a0bc27dbab2426c2b039483d6ba0c7d87cdce0a1812a70ee9018cd0881b1c9d",
+    "environment/Dockerfile": "de66b26f08c91a6fa87cb6543bae223229bdf5d9c1e921bf4694d0905503bfd5",
+    "environment/assets/engine.wav": "eb76f9cfbad835d456b571aeadffb0986b61c8c1c52d019efdb387b2ccbfb1de",
+    "environment/assets/mount.avi": "849eb6c06926107bffd38eef98ca8edf2f30b88120c5578a7ff5793da3fbf5e6",
+    "instruction.md": "266ddb3ea9f4a295b8fe44dafa0551f0f66f2833b09870376cf4ed906454d3ab",
+    "solution/decode.py": "9f561e51f56a859f71f911dc504d127e335048e571503b92baff2fe13765d000",
+    "solution/solve.sh": "a04a766783f5cbde6c957a8607e05927e89bfa303a708134d3f4292205b81330",
+    "task.toml": "2de29839936d97048e10af0e407ca4e0a102a2ac5dfca60a307517556dfb6928",
+    "tests/evaluate.py": "02f4b8862bc118cb7c8168b5970da9b92679199384f87636ff169f541734a9c4",
+    "tests/gt.json": "b7700b183d428b15e41acf306cd9eab73be5070eb8a5669d946c033dcfc8fc62",
+    "tests/test.sh": "ec06904ff15e5d151c777fd2b5b488033bcf021f92d81bd3d7f5fab83f8e8dcc"
+  },
+  "jobs": [
+    {
+      "job": "nop-checked1",
+      "agent": "nop",
+      "mean": 0.0,
+      "n_completed_trials": 1,
+      "n_errored_trials": 0,
+      "n_retries": 0,
+      "report_sha256": "a7f1a3525b1fc18421fc15bdecb7296e79b82d35c30036816c4a8efe370adfd5",
+      "correct_points": 0,
+      "skipped_os_check": true,
+      "optional_download_failed": true
+    },
+    {
+      "job": "nop-checked2",
+      "agent": "nop",
+      "mean": 0.0,
+      "n_completed_trials": 1,
+      "n_errored_trials": 0,
+      "n_retries": 0,
+      "report_sha256": "a7f1a3525b1fc18421fc15bdecb7296e79b82d35c30036816c4a8efe370adfd5",
+      "correct_points": 0,
+      "skipped_os_check": true,
+      "optional_download_failed": true
+    },
+    {
+      "job": "oracle-checked1",
+      "agent": "oracle",
+      "mean": 1.0,
+      "n_completed_trials": 1,
+      "n_errored_trials": 0,
+      "n_retries": 0,
+      "report_sha256": "f072deaf33dbe85c3bf603d075ae98eeb516eed95c53426283731533c6d6890e",
+      "correct_points": 13,
+      "skipped_os_check": true,
+      "optional_download_failed": false,
+      "median_error_s": 0.04992917,
+      "maximum_error_s": 0.090425
+    },
+    {
+      "job": "oracle-checked2",
+      "agent": "oracle",
+      "mean": 1.0,
+      "n_completed_trials": 1,
+      "n_errored_trials": 0,
+      "n_retries": 0,
+      "report_sha256": "f072deaf33dbe85c3bf603d075ae98eeb516eed95c53426283731533c6d6890e",
+      "correct_points": 13,
+      "skipped_os_check": true,
+      "optional_download_failed": false,
+      "median_error_s": 0.04992917,
+      "maximum_error_s": 0.090425
+    }
+  ]
+}
