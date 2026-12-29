@@ -2,6 +2,8 @@
 
 This task asks for actual upshifts on a motorcycle, including repeated changes and intervals with downshifts only. The visible parts are the ignition area and the rim of the instrument housing. Neither a shaft nor the gear digits are visible. A frame alone gives no direction or rate. Sound alone cannot order the results by video. A solver must relate two different manifestations of the same running engine.
 
+The [review report](review.md) covers motion and audio controls, LCD readings, the two blind failures, sandbox isolation and a reconstruction of the earlier distractor placement.
+
 ## Source and independent measurements
 
 The [Commons master](https://commons.wikimedia.org/wiki/File:Slovenia_Tour_-_Showing_off_(POV-RAW).webm) by dertypmitdermt is 549201874 bytes. The license, attribution and edits are in [NOTICE](../NOTICE). Use the [original WebM](https://upload.wikimedia.org/wikipedia/commons/8/80/Slovenia_Tour_-_Showing_off_%28POV-RAW%29.webm), SHA-256 `e8329d1ed244e550739196dafb70541d5df7a9808881aa835a0202239d103365`. Smaller transcodes change the visual signal.
