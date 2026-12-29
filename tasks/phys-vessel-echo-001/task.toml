@@ -1,0 +1,39 @@
+schema_version = "1.4"
+artifacts = [{ source = "/workspace/answer.json", destination = "answer.json" }]
+
+[task]
+name = "vle/phys-vessel-echo-001"
+version = "0.2.0"
+description = "Identify the receiving vessels in thirty hidden water pours using independent reference portraits and recordings from a shared multichannel delay network."
+keywords = ["vle", "acoustics", "computational-imaging", "source-separation", "audio-visual"]
+
+[metadata]
+benchmark = "Vision's Last Exam (VLE)"
+domain = "D01 Physical Sciences"
+capability = "III. Super-Decoding"
+modality = "audio_visual"
+source_platform = "huggingface"
+source_id = "bpiyush/sound-of-water@f42b6f7dd87f3c12cee7806adc0216129194a63d:containers_3_6_7_21_30_33_45_46_47_48"
+source_license = "MIT"
+face_policy = "strict_zero_face"
+audio_removed = false
+video_resolution = "168x168"
+video_fps = 30
+video_duration_sec = 3.0
+reward_rule = "1 iff all three arrays of ten integer vessel identities match the held-out recordings in station order. Otherwise 0."
+
+[agent]
+timeout_sec = 7200
+
+[environment]
+build_timeout_sec = 600
+cpus = 2
+memory_mb = 4096
+storage_mb = 4096
+workdir = "/workspace"
+network_mode = "public"
+
+[verifier]
+timeout_sec = 120
+environment_mode = "shared"
+user = "root"

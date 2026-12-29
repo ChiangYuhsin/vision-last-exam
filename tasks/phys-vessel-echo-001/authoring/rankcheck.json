@@ -1,0 +1,62 @@
+[
+  {
+    "block": 1,
+    "delay": 512,
+    "rank": 45,
+    "parameters": 45,
+    "min_singular": 0.09911145412756614,
+    "max_singular": 0.35086716449653915,
+    "condition": 3.5401272999681628,
+    "max_relative_energy_residual": 8.823773492094844e-06
+  },
+  {
+    "block": 2,
+    "delay": 448,
+    "rank": 45,
+    "parameters": 45,
+    "min_singular": 0.10044985020649022,
+    "max_singular": 0.3679557204195702,
+    "condition": 3.663078836485871,
+    "max_relative_energy_residual": 8.537782372530778e-06
+  },
+  {
+    "block": 3,
+    "delay": 512,
+    "rank": 45,
+    "parameters": 45,
+    "min_singular": 0.10128920630177854,
+    "max_singular": 0.37494610665515626,
+    "condition": 3.701738026636828,
+    "max_relative_energy_residual": 1.0184840975147047e-05
+  },
+  {
+    "block": 4,
+    "delay": 320,
+    "rank": 45,
+    "parameters": 45,
+    "min_singular": 0.08339844584999476,
+    "max_singular": 0.36515215350815056,
+    "condition": 4.378404774651727,
+    "max_relative_energy_residual": 9.13138402769409e-06
+  },
+  {
+    "block": 5,
+    "delay": 320,
+    "rank": 45,
+    "parameters": 45,
+    "min_singular": 0.1081965272279337,
+    "max_singular": 0.43179211008757523,
+    "condition": 3.9908130246910276,
+    "max_relative_energy_residual": 9.517218331756006e-06
+  },
+  {
+    "block": 6,
+    "delay": 640,
+    "rank": 45,
+    "parameters": 45,
+    "min_singular": 0.1033743522823762,
+    "max_singular": 0.41474990179977506,
+    "condition": 4.012116087236503,
+    "max_relative_energy_residual": 1.1159865363374877e-05
+  }
+]

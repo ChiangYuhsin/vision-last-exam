@@ -1,0 +1,60 @@
+{
+  "reward": 0,
+  "valid_format": true,
+  "correct_points": 3,
+  "correct_runs": 0,
+  "accuracy": 0.1,
+  "runs": {
+    "run1": {
+      "matches": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false
+      ],
+      "correct_points": 1,
+      "accuracy": 0.1,
+      "exact": false
+    },
+    "run2": {
+      "matches": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        true
+      ],
+      "correct_points": 2,
+      "accuracy": 0.2,
+      "exact": false
+    },
+    "run3": {
+      "matches": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "correct_points": 0,
+      "accuracy": 0.0,
+      "exact": false
+    }
+  }
+}

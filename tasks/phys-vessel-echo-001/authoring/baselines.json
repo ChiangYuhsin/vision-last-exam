@@ -1,0 +1,113 @@
+{
+  "files": {
+    "catalog.png": {
+      "bytes": 768630,
+      "codec": "png",
+      "metadata_keys": [],
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ]
+    },
+    "monitor.avi": {
+      "bytes": 3097772,
+      "codec": "ffv1",
+      "metadata_keys": []
+    },
+    "recorder.wav": {
+      "bytes": 5760044,
+      "codec": "pcm_s16le",
+      "metadata_keys": [],
+      "chunks": [
+        "fmt ",
+        "data"
+      ]
+    }
+  },
+  "equalization": {
+    "peak_absolute_count": 30000,
+    "relative_spread_in_summed_band_power": 4.664938538230895e-06,
+    "min_channel_rms": 2934.3447252360847,
+    "max_channel_rms": 3014.1445297443024
+  },
+  "controls": {
+    "always_first": {
+      "correct_points": 2,
+      "correct_runs": 0,
+      "reward": 0
+    },
+    "station_order": {
+      "correct_points": 2,
+      "correct_runs": 0,
+      "reward": 0
+    },
+    "pcm_bytes": {
+      "correct_points": 5,
+      "correct_runs": 0,
+      "reward": 0
+    },
+    "rms": {
+      "correct_points": 3,
+      "correct_runs": 0,
+      "reward": 0
+    },
+    "sign_changes": {
+      "correct_points": 2,
+      "correct_runs": 0,
+      "reward": 0
+    },
+    "rms_20ms": {
+      "correct_points": 3,
+      "correct_runs": 0,
+      "reward": 0
+    },
+    "powers_400hz": {
+      "correct_points": 7,
+      "correct_runs": 0,
+      "reward": 0
+    },
+    "spectrum_10hz": {
+      "correct_points": 2,
+      "correct_runs": 0,
+      "reward": 0
+    },
+    "first_output": {
+      "correct_points": 1,
+      "correct_runs": 0,
+      "reward": 0
+    },
+    "pca_spectrum": {
+      "correct_points": 3,
+      "correct_runs": 0,
+      "reward": 0
+    },
+    "pictures_only": {
+      "correct_points": 3,
+      "correct_runs": 0,
+      "reward": 0
+    },
+    "pictures_and_spectrum": {
+      "correct_points": 3,
+      "correct_runs": 0,
+      "reward": 0
+    }
+  },
+  "shuffled_output_wires": {
+    "methods": [
+      "pcm_bytes",
+      "rms",
+      "sign_changes",
+      "rms_20ms",
+      "powers_400hz",
+      "spectrum_10hz",
+      "pictures_and_spectrum"
+    ],
+    "draws": 65536,
+    "observed_max": 7,
+    "median_max": 5.0,
+    "q95_max": 7.0,
+    "at_least_observed": 6956,
+    "perfect": 0
+  }
+}
