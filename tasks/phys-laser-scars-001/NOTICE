@@ -1,0 +1,16 @@
+Mars 2020 Perseverance, SuperCam instrument team
+NASA Planetary Data System, Geosciences Node
+https://pds-geosciences.wustl.edu/missions/mars2020/supercam.htm
+https://pds-geosciences.wustl.edu/m2020/urn-nasa-pds-mars2020_supercam/
+
+The SuperCam radiometrically calibrated Remote Micro-Imager products,
+calibrated microphone products and annotated mosaics are archived PDS
+data. PDS Geosciences states "Data sets archived in the PDS are in
+the public domain." See https://pds-geosciences.wustl.edu/faq.html
+
+Credit to the SuperCam science and instrument teams, NASA/JPL-Caltech,
+LANL, CNES, CNRS and ISAE-Supaero. Product names and SHA-256 digests
+are in authoring/source.json. The authors extracted, equalized, rotated
+and reordered blue and red channel crops and repackaged triggered pressure
+records as PCM. The optical sequence is a collection of fields, not a
+real-time recording. No institutional endorsement is implied.

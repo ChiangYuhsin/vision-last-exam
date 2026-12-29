@@ -1,0 +1,74 @@
+{
+  "harbor": "0.31.0",
+  "engine": "rootless Docker",
+  "command": "harbor run -p tasks/phys-laser-scars-001 --agent <agent> --cpus ignore --jobs-dir <jobs> --job-name <job>",
+  "memory_mb": 4096,
+  "independent_network_none_input_hashes": {
+    "pressure.wav": "2067a2e089dacb7fd6727661e682c48d7063de2cc63927097a792f177fa91eaa",
+    "fields.avi": "be16069b2a5bcc191892dad8cb1485dcb540c7de5aebdb6e9b75a6983c9fe1e0"
+  },
+  "task_files_sha256": {
+    "NOTICE": "523f8ba988be7ed9bcaeb4618986900be9b04e90d3a1d86385920f45383d986e",
+    "environment/Dockerfile": "51f4e32cd301aa5153e2320e3a4c6c643f7d5a9fabc07b571a2fd6bd65e7c379",
+    "environment/assets/fields.avi": "be16069b2a5bcc191892dad8cb1485dcb540c7de5aebdb6e9b75a6983c9fe1e0",
+    "environment/assets/pressure.wav": "2067a2e089dacb7fd6727661e682c48d7063de2cc63927097a792f177fa91eaa",
+    "instruction.md": "2d88736658f124d50c12b018b6838a11c017979a32912b221a450e5ae0c56b03",
+    "solution/decode.py": "fa6be9eb4770821d60b47f86b1994a1f21c913a4f0ba5e06c6ec1faa4d08ac37",
+    "solution/model.py": "29c5eb6c4de1faafe6136471c98dcf5a662a130b20c8b8f0235ff245dea447c3",
+    "solution/solve.sh": "a04a766783f5cbde6c957a8607e05927e89bfa303a708134d3f4292205b81330",
+    "task.toml": "1a0a0b0b4afd8a8fd38fa622dacef2190818c4ea580316e20e33e21716269550",
+    "tests/evaluate.py": "f24b2b0bbe6b78ca2d1b6d9e1b9553208241ced2f5febd2344b9ae41d1122242",
+    "tests/gt.json": "071831ff5c881804c68a819654dc231c09a0667d49086dcab5a541c3a3a426f2",
+    "tests/test.sh": "ec06904ff15e5d151c777fd2b5b488033bcf021f92d81bd3d7f5fab83f8e8dcc"
+  },
+  "jobs": [
+    {
+      "job": "nop-bands1",
+      "agent": "nop",
+      "mean": 0.0,
+      "n_completed_trials": 1,
+      "n_errored_trials": 0,
+      "n_retries": 0,
+      "report_sha256": "3e72c6bd6f717b740f417102851608c7df5625c582ac3b79645b7996ab67a5dd",
+      "correct_points": 0,
+      "skipped_os_check": true,
+      "optional_download_failed": true
+    },
+    {
+      "job": "nop-bands2",
+      "agent": "nop",
+      "mean": 0.0,
+      "n_completed_trials": 1,
+      "n_errored_trials": 0,
+      "n_retries": 0,
+      "report_sha256": "3e72c6bd6f717b740f417102851608c7df5625c582ac3b79645b7996ab67a5dd",
+      "correct_points": 0,
+      "skipped_os_check": true,
+      "optional_download_failed": true
+    },
+    {
+      "job": "oracle-bands1",
+      "agent": "oracle",
+      "mean": 1.0,
+      "n_completed_trials": 1,
+      "n_errored_trials": 0,
+      "n_retries": 0,
+      "report_sha256": "255e244dc6093a78923d2f551abdaba36bab8517e46ee50d8765c743c4426106",
+      "correct_points": 10,
+      "skipped_os_check": true,
+      "optional_download_failed": false
+    },
+    {
+      "job": "oracle-bands2",
+      "agent": "oracle",
+      "mean": 1.0,
+      "n_completed_trials": 1,
+      "n_errored_trials": 0,
+      "n_retries": 0,
+      "report_sha256": "255e244dc6093a78923d2f551abdaba36bab8517e46ee50d8765c743c4426106",
+      "correct_points": 10,
+      "skipped_os_check": true,
+      "optional_download_failed": false
+    }
+  ]
+}

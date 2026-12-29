@@ -1,0 +1,191 @@
+{
+  "valid_format": true,
+  "correct_points": 9,
+  "total_points": 10,
+  "continuous_score": 0.9,
+  "reward": 0,
+  "sites": 9,
+  "mean_absolute_rank_error": 0.0,
+  "positions": [
+    {
+      "block": 8,
+      "reported_rank": 1,
+      "true_rank": 1,
+      "rank_error": 0,
+      "prediction": [
+        176,
+        192
+      ],
+      "expected": [
+        176,
+        192
+      ],
+      "before_ok": true,
+      "after_ok": true,
+      "site_ok": true,
+      "correct": true
+    },
+    {
+      "block": 7,
+      "reported_rank": 2,
+      "true_rank": 2,
+      "rank_error": 0,
+      "prediction": [
+        146,
+        166
+      ],
+      "expected": [
+        146,
+        166
+      ],
+      "before_ok": true,
+      "after_ok": true,
+      "site_ok": true,
+      "correct": true
+    },
+    {
+      "block": 4,
+      "reported_rank": 3,
+      "true_rank": 3,
+      "rank_error": 0,
+      "prediction": [
+        80,
+        85
+      ],
+      "expected": [
+        80,
+        85
+      ],
+      "before_ok": true,
+      "after_ok": true,
+      "site_ok": true,
+      "correct": true
+    },
+    {
+      "block": 6,
+      "reported_rank": 4,
+      "true_rank": 4,
+      "rank_error": 0,
+      "prediction": [
+        128,
+        140
+      ],
+      "expected": [
+        128,
+        140
+      ],
+      "before_ok": true,
+      "after_ok": true,
+      "site_ok": true,
+      "correct": true
+    },
+    {
+      "block": 1,
+      "reported_rank": 5,
+      "true_rank": 5,
+      "rank_error": 0,
+      "prediction": [
+        4,
+        18
+      ],
+      "expected": [
+        4,
+        18
+      ],
+      "before_ok": true,
+      "after_ok": true,
+      "site_ok": true,
+      "correct": true
+    },
+    {
+      "block": 10,
+      "reported_rank": 6,
+      "true_rank": 6,
+      "rank_error": 0,
+      "prediction": [
+        227,
+        236
+      ],
+      "expected": [
+        227,
+        236
+      ],
+      "before_ok": true,
+      "after_ok": true,
+      "site_ok": true,
+      "correct": true
+    },
+    {
+      "block": 3,
+      "reported_rank": 7,
+      "true_rank": 7,
+      "rank_error": 0,
+      "prediction": [
+        57,
+        63
+      ],
+      "expected": [
+        57,
+        63
+      ],
+      "before_ok": true,
+      "after_ok": true,
+      "site_ok": true,
+      "correct": true
+    },
+    {
+      "block": 5,
+      "reported_rank": 8,
+      "true_rank": 8,
+      "rank_error": 0,
+      "prediction": [
+        105,
+        111
+      ],
+      "expected": [
+        102,
+        113
+      ],
+      "before_ok": false,
+      "after_ok": false,
+      "site_ok": false,
+      "correct": false
+    },
+    {
+      "block": 2,
+      "reported_rank": 9,
+      "true_rank": 9,
+      "rank_error": 0,
+      "prediction": [
+        36,
+        42
+      ],
+      "expected": [
+        36,
+        42
+      ],
+      "before_ok": true,
+      "after_ok": true,
+      "site_ok": true,
+      "correct": true
+    },
+    {
+      "block": 9,
+      "reported_rank": 10,
+      "true_rank": 10,
+      "rank_error": 0,
+      "prediction": [
+        201,
+        208
+      ],
+      "expected": [
+        201,
+        208
+      ],
+      "before_ok": true,
+      "after_ok": true,
+      "site_ok": true,
+      "correct": true
+    }
+  ]
+}

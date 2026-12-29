@@ -1,0 +1,39 @@
+schema_version = "1.4"
+artifacts = [{ source = "/workspace/answer.json", destination = "answer.json" }]
+
+[task]
+name = "vle/phys-laser-scars-001"
+version = "0.2.0"
+description = "Identify rock patches hit by laser bursts across blue and red imaging surveys and rank them by their recorded acoustic pressure."
+keywords = ["vle", "laser-ablation", "change-detection", "acoustics", "audio-visual"]
+
+[metadata]
+benchmark = "Vision's Last Exam (VLE)"
+domain = "D01 Physical Sciences"
+capability = "I. Micro-Perception"
+modality = "audio_visual"
+source_platform = "NASA Planetary Data System, Geosciences Node"
+source_id = "urn:nasa:pds:mars2020_supercam, sols 87, 162, 168 and 188, sequences SCAM01087, SCAM02162, SCAM02168, SCAM01188. Product list in authoring/source.json"
+source_license = "Public Domain (NASA PDS Geosciences Node)"
+face_policy = "strict_zero_face"
+audio_removed = false
+video_resolution = "80x80"
+video_fps = 24
+video_duration_sec = 10.0
+reward_rule = "1 iff all ten before/after frame pairs are correct and in descending order of burst peak pressure, otherwise 0."
+
+[agent]
+timeout_sec = 7200
+
+[environment]
+build_timeout_sec = 600
+cpus = 2
+memory_mb = 4096
+storage_mb = 4096
+workdir = "/workspace"
+network_mode = "public"
+
+[verifier]
+timeout_sec = 120
+environment_mode = "shared"
+user = "root"
