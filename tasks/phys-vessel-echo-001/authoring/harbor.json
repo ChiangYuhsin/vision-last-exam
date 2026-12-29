@@ -4,27 +4,27 @@
   "command": "harbor run -p tasks/phys-vessel-echo-001 --agent <agent> --cpus ignore --jobs-dir <jobs> --job-name <job>",
   "memory_mb": 4096,
   "independent_network_none_input_hashes": {
+    "recorder.wav": "a5c5111b79089d5dbabdbebddef254e418cd92f4b329e62ee962f9b6843e9af5",
     "catalog.png": "6006e45c106995c1c1b704ca24a5960fab752ba2b12428ebb57aa4aed8e89b95",
-    "monitor.avi": "36ad884c5ad07ccfd66b85825eee99c21dfbe8476745cd560e5051d4e0aff111",
-    "recorder.wav": "00347530f03e68bfe094702dc4ddae97c0e32d66bc670b088aa9d9eff5f48b26"
+    "monitor.avi": "28ade952d16e87b8e78a4153932b2016347a64542aa7bf8bcf78e79e50721056"
   },
   "task_files_sha256": {
     "NOTICE": "4201dd356faa63900db47c4f46cb7e79bc93049d71fc232724a1ca9d763e006e",
     "environment/Dockerfile": "51f4e32cd301aa5153e2320e3a4c6c643f7d5a9fabc07b571a2fd6bd65e7c379",
     "environment/assets/catalog.png": "6006e45c106995c1c1b704ca24a5960fab752ba2b12428ebb57aa4aed8e89b95",
-    "environment/assets/monitor.avi": "36ad884c5ad07ccfd66b85825eee99c21dfbe8476745cd560e5051d4e0aff111",
-    "environment/assets/recorder.wav": "00347530f03e68bfe094702dc4ddae97c0e32d66bc670b088aa9d9eff5f48b26",
-    "instruction.md": "be474299115779f4877b04afa32f3fad6ba7cff5e5d30030ecb2223f08e60a14",
-    "solution/decode.py": "971a9af377a8dbcc91ba81e4dae0493d8c2b1f6af4aba7dbcad26c6caa97751f",
+    "environment/assets/monitor.avi": "28ade952d16e87b8e78a4153932b2016347a64542aa7bf8bcf78e79e50721056",
+    "environment/assets/recorder.wav": "a5c5111b79089d5dbabdbebddef254e418cd92f4b329e62ee962f9b6843e9af5",
+    "instruction.md": "f7b0ebfc858b42792d12a2c0fc9c292e6b71c894ef0545639d0c1506c7b00c66",
+    "solution/decode.py": "34d94c882451fb68c65dac0e695105532c207ca86e92b670291d279af643db62",
     "solution/solve.sh": "a04a766783f5cbde6c957a8607e05927e89bfa303a708134d3f4292205b81330",
     "task.toml": "44988f87999f7dbe3b872177c4040e9784d4d9e5b92b0c44595a108228abc172",
     "tests/evaluate.py": "09ba4898c1f285d32d87bc3964474ffeceac1c1e55588781b38f9316592028ac",
-    "tests/gt.json": "be271ce56c5a81234d47e2c714a212d015dd5586a56d76cc8926206055464c13",
+    "tests/gt.json": "85bf0baac72a61f6af25b6691fdab6ac4f9842e30b00b6e9eab6c36034d5a1cb",
     "tests/test.sh": "5f7c87f0a37705678bb1d1ba9f1956a81058f0909ac350d15aeedb24d9fc7e97"
   },
   "jobs": [
     {
-      "job": "nop-vessel1",
+      "job": "nop-fix454-1",
       "agent": "nop",
       "mean": 0.0,
       "n_completed_trials": 1,
@@ -37,7 +37,7 @@
       "correct_runs": 0
     },
     {
-      "job": "nop-vessel2",
+      "job": "nop-fix454-2",
       "agent": "nop",
       "mean": 0.0,
       "n_completed_trials": 1,
@@ -50,7 +50,7 @@
       "correct_runs": 0
     },
     {
-      "job": "oracle-vessel1",
+      "job": "oracle-fix454-1",
       "agent": "oracle",
       "mean": 1.0,
       "n_completed_trials": 1,
@@ -63,7 +63,7 @@
       "correct_runs": 3
     },
     {
-      "job": "oracle-vessel2",
+      "job": "oracle-fix454-2",
       "agent": "oracle",
       "mean": 1.0,
       "n_completed_trials": 1,

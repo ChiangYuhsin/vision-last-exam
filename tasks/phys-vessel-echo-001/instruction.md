@@ -1,6 +1,7 @@
 Which vessel receives the water at each of ten stations in each of
 three hidden runs? The vessels can repeat or be absent, including
-within one run. Every pour is a different recording.
+within one run. Across the three hidden runs together each vessel
+appears exactly three times. Every pour is a different recording.
 
 - `/workspace/catalog.png` shows the ten vessels in a 2 by 5 grid of
   160 by 160 portraits. Number them 1 through 10 in reading order.

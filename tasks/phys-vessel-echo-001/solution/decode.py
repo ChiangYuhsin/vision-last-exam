@@ -127,37 +127,53 @@ def demix(x, g):
     return v[u] * s[:, None], order, b
 
 
-def features(x):
-    z = np.log(
-        (
-            abs(
-                signal.stft(
-                    x, 16000, nperseg=1024, noverlap=896, boundary=None, padded=False
-                )[2]
-            )
-            ** 2
-        ).mean(-1)
-        + 1e-16
+def features(x, n_fft=256, slices=6, width_hz=200):
+    # A 16 ms window captures the changing pour resonance. Pool over
+    # successive half seconds and subtract a local frequency envelope.
+    hz, _, z = signal.stft(
+        x, 16000, nperseg=n_fft, noverlap=3 * n_fft // 4, boundary=None, padded=False
     )
-    return np.concatenate(
-        (
-            (z - nd.gaussian_filter1d(z, 15, axis=-1))[..., 12:380],
-            0.35 * (z - z.mean(-1, keepdims=True))[..., 12:380],
-        ),
-        axis=-1,
-    )
+    power = abs(z[..., (hz >= 200) & (hz < 6200), :]) ** 2
+    logp = np.log(power + 1e-10 * power.mean((-1, -2), keepdims=True))
+    a = np.stack([p.mean(-1) for p in np.array_split(logp, slices, axis=-1)], axis=-1)
+    high = a - nd.gaussian_filter1d(a, width_hz * n_fft / 16000, axis=-2)
+    return high.reshape(6, 10, -1)
+
+
+def similarities(z, order):
+    # The three known reference blocks give a pooled estimate of the
+    # repeatability of each time-frequency bin across different pours.
+    ref = z[:3][np.arange(3)[:, None], np.argsort(order, axis=1)]
+    mean = ref.mean(0)
+    scatter = np.mean((ref - mean) ** 2, axis=(0, 1))
+    center = mean.mean(0)
+
+    def normalize(a):
+        a = (a - center) / np.sqrt(np.maximum(scatter, 1e-12))
+        return a / np.linalg.norm(a, axis=1, keepdims=True)
+
+    return normalize(z[3:].reshape(30, -1)) @ normalize(mean).T
+
+
+def assign(score):
+    # Three slots per vessel across all runs. Forbid each winning label
+    # in turn to measure the cost of the best different labeling.
+    def solve(s):
+        return linear_sum_assignment(-np.tile(s, (1, 3)))[1] % 10
+
+    result = solve(score)
+    rows = np.arange(len(result))
+    best = score[rows, result].sum()
+    gaps = []
+    for i, j in enumerate(result):
+        alternative = score.copy()
+        alternative[i, j] = -np.inf
+        gaps.append(best - score[rows, solve(alternative)].sum())
+    return result.reshape(3, 10) + 1, np.array(gaps)
 
 
 def classify(x, order):
-    z = features(x)
-    ref = z[:3][np.arange(3)[:, None], np.argsort(order, axis=1)]
-    z -= ref.mean((0, 1))
-    z /= np.linalg.norm(z, axis=-1, keepdims=True)
-    ref = z[:3][np.arange(3)[:, None], np.argsort(order, axis=1)]
-    score = z[3:] @ ref.mean(0).T
-    return score.argmax(-1) + 1, np.diff(
-        np.sort(score, axis=-1)[..., -2:], axis=-1
-    ).squeeze(-1)
+    return assign(similarities(features(x), order))
 
 
 def spectral_coherence(w):

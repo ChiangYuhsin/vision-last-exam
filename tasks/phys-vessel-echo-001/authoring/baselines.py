@@ -2,6 +2,8 @@
 
 import json
 import struct
+import tempfile
+import sys
 from pathlib import Path
 
 import av
@@ -54,6 +56,25 @@ def spectrum(a, center=True):
     return x - x.mean(1, keepdims=True) if center else x
 
 
+def blind_components(block):
+    # Conventional single-mixer blind separation by joint diagonalization
+    # of symmetric lagged covariance matrices, without monitor calibration.
+    vals, v = np.linalg.eigh(block @ block.T)
+    x = (v.T @ block) / np.sqrt(vals[:, None])
+    lags = list(range(1, 33)) + list(range(320, 641, 64))
+    cov = np.stack([x[:, :-lag] @ x[:, lag:].T for lag in lags])
+    cov = (cov + cov.swapaxes(1, 2)) / 2
+    cov -= np.eye(10) * np.trace(cov, axis1=1, axis2=2)[:, None, None] / 10
+    cov /= np.linalg.norm(cov, axis=(1, 2))[:, None, None]
+    u = np.eye(10)
+    for _ in range(80):
+        diag = np.einsum("ij,bjk,ik->bi", u, cov, u)
+        gradient = np.einsum("bi,bjk,ik->ij", diag, cov, u, optimize=True)
+        p, _, q = np.linalg.svd(gradient)
+        u = p @ q
+    return u @ x * 1e6
+
+
 def audio_controls():
     fs, w = wavfile.read(ASSETS / "recorder.wav")
     assert fs == 16000 and w.shape == (6 * 48000, 10) and w.dtype == np.int16
@@ -84,6 +105,9 @@ def audio_controls():
         spectrum_10hz=match(spec),
         first_output=np.repeat(match(spectrum(a, False))[:, :1], 10, axis=1),
         pca_spectrum=match(spectrum(principal)),
+        blind_lagged_components=match(
+            spectrum(np.stack([blind_components(x) for x in a]))
+        ),
     )
     # All 10 outputs jointly conserve spectral power in each bin. Verify the
     # observable equalization, without access to any unmixed recording.
@@ -147,6 +171,45 @@ def exchangeability(preds, truth):
     )
 
 
+def without_media():
+    # Predictions are fixed before inspecting any media, grade or source log.
+    prompt = (ROOT / "instruction.md").read_text()
+    assert "appears exactly three times" in prompt
+    auxiliary = {
+        p.name: p.read_text()
+        for p in ASSETS.rglob("*")
+        if p.suffix.lower() in {".json", ".csv", ".txt"}
+    }
+    assert not auxiliary
+    rows = np.tile(np.arange(10), 3)
+    trials = {
+        "prompt_only": rows.reshape(3, 10),
+        "no_media_metadata": np.random.default_rng(454)
+        .permutation(rows)
+        .reshape(3, 10),
+    }
+    sys.path.insert(0, str(ROOT / "tests"))
+    from evaluate import grade
+
+    result = {}
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / "answer.json"
+        for name, values in trials.items():
+            prediction = {
+                f"run{i + 1}": (row + 1).tolist() for i, row in enumerate(values)
+            }
+            path.write_text(json.dumps(prediction))
+            scored = grade(path, ROOT / "tests/gt.json")
+            result[name] = dict(
+                answer=prediction,
+                valid=scored["valid_format"],
+                points=scored["correct_points"],
+                reward=scored["reward"],
+            )
+            assert result[name]["valid"] and result[name]["reward"] == 0
+    return dict(auxiliary_files=sorted(auxiliary), trials=result)
+
+
 def main():
     report = dict(files=metadata())
     preds = dict(
@@ -170,8 +233,12 @@ def main():
             reward=int(ok.all()),
         )
     report["shuffled_output_wires"] = exchangeability(preds, y)
+    report["without_media"] = without_media()
     print(json.dumps(report, indent=2, allow_nan=False))
 
 
 if __name__ == "__main__":
-    main()
+    if "--without-media" in sys.argv:
+        print(json.dumps(without_media(), indent=2))
+    else:
+        main()

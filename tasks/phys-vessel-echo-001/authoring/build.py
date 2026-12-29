@@ -10,6 +10,7 @@ from scipy import signal
 from scipy.io import wavfile
 from PIL import Image
 from crop import crop
+import sampling
 
 HERE = Path(__file__).resolve().parent
 N = 10
@@ -90,6 +91,7 @@ def video(path, images):
 
 
 def build(src, out):
+    sampling.check(src)
     info = json.loads((HERE / "captures.json").read_text())
     settings = json.loads((HERE / "settings.json").read_text())
     h = chain(settings["seed"])

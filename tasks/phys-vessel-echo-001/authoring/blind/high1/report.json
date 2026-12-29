@@ -1,59 +1,59 @@
 {
   "reward": 0,
   "valid_format": true,
-  "correct_points": 3,
-  "correct_runs": 0,
-  "accuracy": 0.1,
+  "correct_points": 28,
+  "correct_runs": 2,
+  "accuracy": 0.9333333333333333,
   "runs": {
     "run1": {
       "matches": [
-        false,
-        false,
-        false,
-        false,
-        false,
-        false,
-        false,
-        false,
-        false,
-        false
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
       ],
-      "correct_points": 0,
-      "accuracy": 0.0,
-      "exact": false
+      "correct_points": 10,
+      "accuracy": 1.0,
+      "exact": true
     },
     "run2": {
       "matches": [
-        false,
-        false,
-        false,
         true,
-        false,
-        false,
-        false,
-        false,
-        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
         true
       ],
-      "correct_points": 2,
-      "accuracy": 0.2,
-      "exact": false
+      "correct_points": 10,
+      "accuracy": 1.0,
+      "exact": true
     },
     "run3": {
       "matches": [
-        false,
-        false,
-        false,
-        false,
-        false,
+        true,
+        true,
+        true,
         true,
         false,
+        true,
+        true,
         false,
-        false,
-        false
+        true,
+        true
       ],
-      "correct_points": 1,
-      "accuracy": 0.1,
+      "correct_points": 8,
+      "accuracy": 0.8,
       "exact": false
     }
   }

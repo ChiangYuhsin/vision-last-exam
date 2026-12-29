@@ -1,30 +1,50 @@
 # Recovering vessel identities from a shared digital recording system
 
-## What was measured
+See [results.md](results.md) for the revised blind trials, controls and container checks.
 
-The question asks which physical object received water in each recording.
-It does not ask which transfer matrix generated the observations.
-The data are 70 distinct real pours from [Sound of Water](https://huggingface.co/datasets/bpiyush/sound-of-water/tree/f42b6f7dd87f3c12cee7806adc0216129194a63d).
-The ten gallery portraits, thirty reference trials and thirty query
-trials use disjoint video IDs. The source authors identify each
-receiver in [localisation.csv](https://huggingface.co/datasets/bpiyush/sound-of-water/blob/f42b6f7dd87f3c12cee7806adc0216129194a63d/annotations/localisation.csv).
-The acquisition log in `captures.json` maps these IDs to stations. The
-answer is a join on container ID and catalog position. No acoustic
-estimate enters this join. All sources have setting vgg-mrcr, normal
-water, constant flow, clean annotation and no marked background noise.
-Among the ten alternatives are three transparent cylindrical glasses
-and three opaque cylindrical ceramic vessels. A recording ID never
-appears in the challenge files.
+## Measurements and sample selection
 
-We deliberately selected reference groups with consistent sound across
-different trials and queries with separable spectral signatures. This
-is a curated finite identification problem. The labels are independent
-of the solver, but example selection used those labels and acoustic
-similarities. The results do not estimate accuracy on new recordings.
-Station assignments, gallery order and the network were randomized
-before solver evaluation on the released media. The query counts vary
-from two to four per vessel across all runs. Individual runs admit both
-repetitions and omissions.
+The target is the receiving vessel in each recording. The source is
+[Sound of Water](https://huggingface.co/datasets/bpiyush/sound-of-water/tree/f42b6f7dd87f3c12cee7806adc0216129194a63d).
+The source authors identify each receiver in
+[localisation.csv](https://huggingface.co/datasets/bpiyush/sound-of-water/blob/f42b6f7dd87f3c12cee7806adc0216129194a63d/annotations/localisation.csv).
+A join of the recorded container ID to its catalog position gives the
+answer. The ten catalog portraits, thirty reference pours and thirty
+queries all have distinct video IDs.
+
+The original submission used acoustic similarity to select recordings.
+This revision keeps its ten-vessel roster, catalog order and instrument
+settings. It replaces the entire shot allocation and excerpt selection
+procedure. The roster itself is a previously curated set. The following
+design measures identification on these vessels under matched conditions.
+Same-day recording can share nuisance cues such as room or microphone
+conditions, limiting generalization to other recording sessions.
+
+1. Run `sampling.py` using just the pinned annotation table. Require
+   vgg-mrcr, normal water, constant flow, clean annotation and no marked
+   background noise. Require at least 3.1 seconds between annotated
+   endpoints to allow 100 ms of rounding slack for a 3 s excerpt.
+2. For each vessel use its earliest eligible video ID for the catalog.
+   From the remaining IDs take the earliest date with at least six
+   eligible shots, to match reference and query capture conditions.
+   Keep the first six in timestamp order. The first three are references
+   and the next three are queries. Every audio excerpt is the central
+   3 s after resampling. No selection step reads media, model outputs
+   or acoustic features.
+3. The first reference block follows catalog order. Order the second
+   and third sets separately by the SHA-256 of the lowercase annotation
+   digest concatenated with the source path. Apply the same rule once
+   to all thirty queries together, then split them into three blocks.
+   Each vessel appears three times in total. Every hidden block includes
+   both repetitions and omissions.
+4. Compare the generated assignments and excerpt fractions with
+   `captures.json`. Both the builder and the audit enforce this check.
+   The capture manifest SHA-256 was fixed at
+   `0a0590f52bd4c898afc63ed2feed51d0aa0f2fc2e6977e679dea25f82ca495ef`
+   before developing the new readout. No failed cases were replaced.
+   The two allocations share 52 of 60 audio source IDs and seven
+   identical source/start pairs. Of the 30 queries, 14 also served as
+   queries in the original allocation and three share their old start.
 
 ## What was simulated
 
@@ -32,7 +52,7 @@ The instrument is a digital multichannel playback system. The
 simultaneity, signal routing and delays are constructed. No claim is
 made that a room implements this system. The same orthogonal projection
 circuit processes both images and sound. The video stores calibration
-planes, one per frame. It is not a film of ten people pouring at once.
+planes, one per frame. Each plane captures one output of one reference color channel.
 The masked receiving vessel in a reference comes from the first frame of
 that recording. The three seconds of audio are a separate excerpt of
 the same trial. The task requires correspondence by trial, without
@@ -59,7 +79,7 @@ files. It gets no seed, crop mask, projector, annotation or clean audio.
    the delayed one. The positive eigenspace of `V V^T - U U^T` minimizes
    the squared misfit. Choose the lower residual axis, advance that
    component and peel one border. Repeat sixteen times. On the release
-   the chosen relative residuals stay below 7e-7. When both axes are
+   the chosen relative residuals stay below 4.74e-7. When both axes are
    available the alternatives exceed 0.004. Equivalent decompositions
    of adjacent stages need not identify every individual projector.
 2. Jointly diagonalize spatial derivative covariances over small image
@@ -76,97 +96,107 @@ files. It gets no seed, crop mask, projector, annotation or clean audio.
    onto the orthogonal group via SVD. Contrast cutoffs govern search
    restarts only. Neither the verifier nor the identity decision uses
    those cutoffs.
-4. After separation, compare the log power spectra of the queries with
-   the three independent references for each vessel. Subtract the smooth
-   component to emphasize narrower resonances and retain a weaker
-   broadband term. Each station takes its own best match. No permutation
-   constraint is imposed on a hidden run.
+4. After separation, estimate log power in 16 ms Hann windows with
+   75% overlap over 200 to 6200 Hz. Average in six successive time
+   intervals and subtract a local Gaussian frequency envelope with
+   standard deviation 200 Hz. Group reference repeats using the recovered
+   portrait labels. For each feature, subtract the overall reference
+   mean and divide by pooled within-vessel RMS deviation. Compare
+   queries to the ten reference centroids by cosine similarity.
+5. Maximize summed similarities over all thirty assignments with three
+   slots per vessel across the runs. The gap is the loss in total score
+   for the best different labeling. Forbid each winning vessel in turn
+   across all three of its slots at that station and take the smallest
+   loss over the thirty reoptimizations. This excludes equivalent slot
+   permutations. The verifier uses exact identity only.
 
 ## Evidence and limits
 
-The following checks distinguish recovery of measured signals from a
-coincidental match to the answer. Full numbers are in `audit.json`,
-`rankcheck.json` and `counterfactual.json`.
+The solver was developed with access to diagnostics on this frozen
+instance. We report sensitivity to feature choice below. The input to
+the executable itself consists only of the three released files.
+`audit.py` solves first and then opens the source records to compare
+recovered signals with the independent measurements. Results are in
+`audit.json`, `rankcheck.json` and `counterfactual.json`.
 
 | Check | Result |
 | --- | --- |
-| Independent CSV joins, distinct recordings | 70/70 |
+| Independent CSV joins, distinct video IDs | 70/70 |
 | Recovered reverse axis order, block delays, reference IDs | 16/16, 6/6, 30/30 |
-| Portrait RMSE on the 0 to 255 scale | 1.034 or less |
-| Minimum centered portrait cosine | 0.99980 or higher |
-| Minimum absolute cosine with corresponding equalized waveform | 0.99953 or higher |
-| Largest absolute cosine with any other waveform in its block | below 0.031 |
-| Identities and smallest winner gap in the reference score | 30/30, 0.07650 |
-| Discard first and last 100 ms after separation | 30/30, gap above 0.071 |
-| Add independent -1, 0 or +1 count to both streams, restart with another seed | 30/30, gap above 0.072 |
+| Portrait RMSE on the 0 to 255 scale | 0.749 |
+| Minimum centered portrait cosine | 0.99966 |
+| Minimum absolute cosine with corresponding equalized waveform | 0.99961 |
+| Largest absolute cosine with any other waveform in its block | 0.03103 |
+| Classification on the original equalized signals | 30/30 |
+| Independent similarity maxima after separation | 29/30 |
+| Joint assignments after separation | 30/30, gap 0.12691 |
+| Discard first and last 100 ms after separation | 30/30, gap 0.09005 |
+| Add independent -1, 0 or +1 count to monitor and recorder, restart with another seed | 30/30, gap 0.12753 |
 
-The supplied rank check holds the logged shared network and delays
-fixed. It differentiates the 150 normalized station-band powers with
-respect to the 45 infinitesimal output rotations per block. At the
-recorded settings, all six Jacobians have rank 45, minimum singular
-value above 0.083 and condition number below 4.38. The largest relative
-power residual from integer quantization is below 1.12e-5. This supports
-local observability of the rotation under those conditions. It is
-neither a global uniqueness theorem nor a guarantee about arbitrary
-pours. Global waveform sign is irrelevant. The objective criterion is
-exact receiver identity. There is no fitted tolerance in grading.
+The rank check holds the logged shared network and delays fixed and
+differentiates the 150 normalized station-band powers with respect to
+the 45 infinitesimal output rotations per block. All six Jacobians
+have rank 45, minimum singular value above 0.099 and condition number
+below 3.90. The largest relative power residual from quantization is
+below 1.11e-5. This supports local observability of the rotation.
+Global uniqueness for arbitrary pours remains unproven. Waveform sign
+has no effect on the identity decision.
 
 ### Why both modalities matter
 
-A reordering of the ten catalog entries can be absorbed by the columns
-of the unknown input mixer, with stations and vessel numbers relabeled
-together. Under this change both the monitor and the recorder can be
-byte-identical. For a new-to-old permutation k the answer function in
-each run changes from f to `inverse(k) o f o k`. In the replay
-`counterfactual.py`, changing only the visible catalog changes all
-30 target entries. The media-only solver recovers all 30 new entries.
-Conversely no hidden recording contributes to the monitor or catalog.
-Permuting hidden trials leaves those two files unchanged.
+Reordering the catalog can be absorbed by the columns of the unknown
+input mixer, relabeling stations and vessel numbers together. Both
+monitor and recorder remain byte-identical. For a new-to-old permutation
+k, the answer function in each run changes from f to
+`inverse(k) o f o k`. In `counterfactual.py`, changing only the catalog
+changes 28 of the 30 target entries. The solver recovers all 30 new
+entries. Conversely no hidden trial contributes to either image file.
+Permuting the hidden pours leaves those files unchanged.
 
 Starting with the three indegrees per station and refining by the
 ordered colors of the three destination stations gives ten distinct
-signatures on the answer graph. Thus only the identity relabeling
-preserves all three answers. Under uniform joint relabeling a catalog-blind
+signatures on the answer graph. Only the identity relabeling preserves
+all three answers. Under uniform joint relabeling, a catalog-blind
 rule sees 10! equivalent possibilities, giving exact chance 1/10!.
-Even knowing the query counts, a uniform shuffle among distinct value
-orders has exact-match probability product(count!)/30! = 4.05e-25.
-These statements concern the specified randomizations, not an upper
-bound on arbitrary inference from the joint signals.
+A uniform balanced guess under the stated counts has probability
+`(3!)^10 / 30!` or about 2.28e-25. These calculations describe specific
+null models. The released assignment is deterministic.
 
 ### Shortcut controls
 
-The twelve controls in `authoring/baselines.py` use no capture log or
-reference decoder. All predictions precede the first read of the key.
-Two controls ignore the files. The acoustic controls compare the
-recorded channels to block 1 by PCM byte counts, RMS, sign changes,
-20 ms envelope, 400 Hz band powers, 10 Hz log powers or principal
-component spectra. The single-output control broadcasts the estimate
-for the first hidden output across each run. Two further controls use
-raw image correlation to match the first reference outputs to catalog
-tiles, either directly or to relabel the spectrum estimates.
+The standalone `baselines.py --without-media` checks two programmed
+guesses before scoring. Repeating the station order using only the
+prompt gave 6/30. After checking that the assets contained no JSON,
+CSV or text sidecars, a balanced shuffle with fixed seed 454 gave 1/30.
+Both submissions passed the format check and scored zero.
 
-The best control on this release matched 7/30, with no complete run.
-An arbitrary permutation of the output wires in any hidden run is
-itself an allowed final orthogonal mixing and preserves the station
-answers. For seven row-wise rules the corresponding prediction is
-obtained by permuting its rows. Over 65,536 sets of such independent
-per-run permutations, the best of those seven rules scored at least
-7 on 6,956 draws, with median 5 and no perfect score. This diagnostic
-tests sensitivity to wire order. It does not estimate a general pass
-probability. The channel-summed power range across all 90 block-band
-combinations is under 4.7e-6 of their mean. Individual channel powers
-are deliberately not used as evidence of exact energy balance.
+The thirteen controls in `baselines.json` include two constant rules,
+PCM byte counts, RMS, sign changes, 20 ms envelopes, 400 Hz band powers,
+10 Hz log powers, a single output, PCA spectra, blind diagonalization
+of lagged covariances and two raw image correlation rules. The best
+control matched 6/30. No control completed a run. Both PCA and lagged
+covariance separation matched 3/30.
 
-### Alternative spectral estimator
+Permuting the output wires independently in each hidden run is allowed
+by the recorder and preserves station answers. For seven row-wise rules
+the same permutation applies to prediction rows. Their best score was
+4/30 on the release. Across 65,536 independent permutations the median
+best score was 5, with 63,141 draws at least as high as 4 and no perfect
+score. This measures sensitivity to wire order. The channel-summed power
+range across 90 block-band combinations is under 6.53e-6 of the mean.
+Individual channel powers can differ.
 
-`sensitivity.py` keeps the recovered waveforms and reference orders
-but replaces the final feature with a median Welch spectrum. Across
-four FFT sizes (512 to 4096) and three smoothing widths (100 to 400 Hz)
-the results range from 26 to 30 correct. Three settings reach 30.
-With no subtraction of the smooth spectral envelope the range is 18
-to 21. `sensitivity.txt` includes all 16 settings and all 48
-leave-one-reference-block-out variants. This is a sensitivity study,
-not an independent separation algorithm.
+### Readout sensitivity
+
+The previous solver's readout matched 23/30 on these recordings.
+Adding only the global counts raised it to 26/30. The new estimator
+preserves the changing acoustic structure during each pour. In
+`sensitivity.txt`, all nine combinations of 128, 256 or 512 samples per
+window and 3, 6 or 12 time intervals gave 30/30 with global assignment.
+At 256 samples and six intervals all six envelope widths from 100 to
+400 Hz gave 30/30. Long windows of 1024 to 4096 samples gave 28/30.
+Pooling over the entire pour always gave at most 28/30. This sweep
+uses the same recovered waveforms and visual reference assignments.
 
 ## Reproduction
 
@@ -183,6 +213,7 @@ VLE_WORKSPACE_DIR="$work" bash solution/solve.sh
 VLE_WORKSPACE_DIR="$work" VLE_LOG_DIR="$work/log" bash tests/test.sh
 cat "$work/log/reward.txt"
 python authoring/regression.py
+python authoring/baselines.py --without-media
 python authoring/baselines.py
 python authoring/counterfactual.py
 python authoring/sensitivity.py
@@ -210,6 +241,7 @@ snapshot_download(
     local_dir=sys.argv[1],
 )
 PY
+python authoring/sampling.py "$work/raw"
 python authoring/build.py "$work/raw" "$work/rebuilt"
 cmp "$work/rebuilt/gt.json" tests/gt.json
 diff -qr "$work/rebuilt/assets" environment/assets
@@ -231,68 +263,9 @@ or other identifying fields are passed through. The monitor is lossless
 
 ## Packaging checks
 
-The four real Harbor 0.31.0 jobs in `harbor.json` used rootless Docker
-on Linux. Both oracle runs scored 1 (30/30), both nop runs scored 0,
-with matching verifier report digests within each pair. All four jobs
-completed with zero retries and zero trial errors. The host does not
-delegate a CPU controller, so the runs used `--cpus ignore` and retained
-the 4096 MiB memory setting. Harbor logged a skipped image OS precheck
-and best-effort artifact copy failures for the missing nop answer. A
-separate image inspection confirmed linux/amd64 and a network-disabled
-container verified the three input hashes and absence of test, solution
-and acquisition files. The nop verifier itself returned zero normally.
-
-The repository robustness probes passed, including NaN, both infinities
-and duplicate keys. The task regression suite additionally exercises
-every individual one-entry miss, malformed input, size limits and
-non-regular files. The score requires all 30 integer entries exactly.
-
-## Frontier self-evaluation
-
-OpenLux gpt-6.3-astra, one independent conversation per requested
-effort. The model ID is the one returned by the endpoint. Provider
-routing and internal effort cannot be independently verified.
-These are observed trials. They are insufficient to infer whether
-the pass probability at either effort is below 20%.
-
-| Effort | Model replies | Python executions | PNG views | Seconds | Stop | Points | Exact runs | Reward |
-| --- | ---: | ---: | ---: | ---: | --- | --- | --- | ---: |
-| High | 32 | 31 | 5 | 1853.2 | final | 3/30 | 0/3 | 0 |
-| XHigh | 33 | 32 | 2 | 3245.91 | direct | 3/30 | 0/3 | 0 |
-
-The online API had no web tools. Each task execution used an isolated
-network namespace, one CPU, a 4 GiB memory limit, Python 3.11, NumPy,
-SciPy, PyAV and Pillow. The only starting files were the three release
-assets. The model could inspect all samples, return images and retain
-files across Python calls. There was no shell, separate audio player,
-oracle, metadata log or grader feedback. The limit was 7200 s total,
-32 Python calls at up to 600 s each and one final answer. This API
-harness differs from Harbor. The Harbor results above are for the
-reference and no-op agents. The prompt digest, requested settings,
-aggregate call statistics, submissions if present, and reports are
-under `blind/`. Run `python authoring/replay.py` to check hashes and
-rescore locally without a model account.
-
-High submitted three permutations even though receivers can repeat.
-It returned identical assignments for the last two runs. The result
-is a valid submission scored by the task verifier.
-
-The API client retried interrupted requests within the same wall
-budget. These transport events did not count as submissions. Python
-execution had a 128 MiB per-file limit in addition to the memory
-limit. One XHigh attempt to save a large intermediate array hit this
-limit on execution 20. The session continued to run code. To check
-feasibility we separately ran the reference decoder under the same
-sandbox limits using only the three media files. It returned 30/30.
-These constraints can affect strategy and are a limitation of the
-model comparison.
-
-XHigh also had a Python execution terminate with exit code 137.
-Its last Python attempt combined an estimated visual operator with
-source separation and spectral matching. An array shape error prevented
-that attempt from writing an answer. Its matching rule assigned distinct
-vessels within each run and so could not recover the actual repeated
-receivers even with that error fixed. The final model message supplied
-a separate valid JSON prediction allowing repeats. The score above
-uses that prediction. Neither score comes from treating a timeout,
-invalid format or missing answer as a failed solve.
+The task regression suite passed all 71 cases, covering four file
+conditions, four exact answers, thirty single-entry misses and 33
+malformed submissions. All 30 identities must match. See `harbor.json`
+for container runs and `blind/runs.json` for model trials. The
+`replay.py` script compares runtime hashes and re-scores the saved
+submissions. Individual trials do not establish a population pass rate.

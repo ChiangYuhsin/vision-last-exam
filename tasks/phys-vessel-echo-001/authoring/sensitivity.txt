@@ -1,16 +1,31 @@
-median PSD 512 0 18 leave out [17, 18, 19]
-median PSD 512 100 29 leave out [30, 29, 29]
-median PSD 512 200 30 leave out [29, 30, 30]
-median PSD 512 400 27 leave out [27, 27, 28]
-median PSD 1024 0 18 leave out [18, 19, 19]
-median PSD 1024 100 30 leave out [30, 28, 29]
-median PSD 1024 200 30 leave out [30, 29, 29]
-median PSD 1024 400 29 leave out [28, 28, 28]
-median PSD 2048 0 19 leave out [17, 20, 18]
-median PSD 2048 100 29 leave out [30, 29, 28]
-median PSD 2048 200 29 leave out [30, 29, 28]
-median PSD 2048 400 28 leave out [30, 28, 29]
-median PSD 4096 0 21 leave out [19, 21, 22]
-median PSD 4096 100 26 leave out [27, 26, 24]
-median PSD 4096 200 28 leave out [28, 28, 27]
-median PSD 4096 400 28 leave out [29, 29, 27]
+setting independent_hits balanced_hits best_vs_alternative
+original 23 26 0.049049
+fft128_segments1 21 26 0.044315
+fft128_segments3 28 30 0.064842
+fft128_segments6 28 30 0.131518
+fft128_segments12 28 30 0.076589
+fft256_segments1 24 26 0.012038
+fft256_segments3 28 30 0.136365
+fft256_segments6 29 30 0.126906
+fft256_segments12 29 30 0.060031
+fft512_segments1 24 28 0.045497
+fft512_segments3 27 30 0.056369
+fft512_segments6 28 30 0.044048
+fft512_segments12 28 30 0.043401
+fft1024_segments1 24 28 0.030378
+fft1024_segments3 27 28 0.065070
+fft1024_segments6 28 28 0.073035
+fft1024_segments12 28 28 0.045180
+fft2048_segments1 24 28 0.031407
+fft2048_segments3 26 28 0.076584
+fft2048_segments6 26 28 0.083191
+fft2048_segments12 28 28 0.037433
+fft4096_segments1 25 28 0.065005
+fft4096_segments3 25 28 0.071950
+fft4096_segments6 26 28 0.053013
+fft4096_segments12 27 28 0.035398
+smoothing100 29 30 0.076864
+smoothing150 29 30 0.097571
+smoothing250 29 30 0.129761
+smoothing300 29 30 0.114292
+smoothing400 28 30 0.055052

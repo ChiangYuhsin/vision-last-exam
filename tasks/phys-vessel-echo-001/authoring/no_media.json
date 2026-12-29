@@ -1,0 +1,101 @@
+{
+  "protocol": "Independent GPT-6 coding agent given instruction.md alone. No media or sidecars. The workspace has no auxiliary data files, so the same prediction tests the no-media metadata condition.",
+  "prediction": {
+    "run1": [
+      7,
+      5,
+      8,
+      2,
+      9,
+      5,
+      6,
+      10,
+      2,
+      6
+    ],
+    "run2": [
+      1,
+      3,
+      10,
+      4,
+      1,
+      6,
+      4,
+      3,
+      2,
+      8
+    ],
+    "run3": [
+      8,
+      7,
+      4,
+      9,
+      9,
+      7,
+      1,
+      10,
+      5,
+      3
+    ]
+  },
+  "diagnostic": {
+    "reward": 0,
+    "valid_format": true,
+    "correct_points": 4,
+    "correct_runs": 0,
+    "accuracy": 0.13333333333333333,
+    "runs": {
+      "run1": {
+        "matches": [
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "correct_points": 1,
+        "accuracy": 0.1,
+        "exact": false
+      },
+      "run2": {
+        "matches": [
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false
+        ],
+        "correct_points": 2,
+        "accuracy": 0.2,
+        "exact": false
+      },
+      "run3": {
+        "matches": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false
+        ],
+        "correct_points": 1,
+        "accuracy": 0.1,
+        "exact": false
+      }
+    }
+  }
+}

@@ -1,42 +1,58 @@
+"""Reproduce the old readout and test the new readout at different resolutions."""
+
 from pathlib import Path
 import sys
 import json
 import numpy as np
-from scipy.signal import welch
-from scipy.ndimage import gaussian_filter1d
+from scipy import ndimage as nd, signal
 
-R = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(R / "solution"))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "solution"))
 import decode as d  # noqa: E402
 
-g, y, w = d.load(R / "environment/assets")
-_, diag, x, _ = d.recover(g, y, w)
-truth = np.array(list(json.loads((R / "tests/gt.json").read_text()).values()))
-order = np.array(diag["reference_ids"]) - 1
-for n in (512, 1024, 2048, 4096):
-    hz, p = welch(x, fs=16000, nperseg=n, average="median")
-    for sm in (0, 100, 200, 400):
-        z = np.log(p[..., (hz >= 200) & (hz < 6000)] + 1e-12)
-        if sm:
-            z -= gaussian_filter1d(z, sm / (16000 / n), axis=-1)
-        r = z[:3][np.arange(3)[:, None], order.argsort(axis=1)]
-        z -= r.mean((0, 1))
-        z /= np.linalg.norm(z, axis=-1, keepdims=True)
-        r = z[:3][np.arange(3)[:, None], order.argsort(axis=1)]
-        S = z[3:] @ r.mean(0).T
+
+def previous(x, order):
+    _, _, stft = signal.stft(
+        x, 16000, nperseg=1024, noverlap=896, boundary=None, padded=False
+    )
+    logp = np.log((abs(stft) ** 2).mean(-1) + 1e-16)
+    z = np.concatenate(
+        [
+            (logp - nd.gaussian_filter1d(logp, 15, axis=-1))[..., 12:380],
+            0.35 * (logp - logp.mean(-1, keepdims=True))[..., 12:380],
+        ],
+        axis=-1,
+    )
+    z -= z[:3].mean((0, 1))
+    z /= np.linalg.norm(z, axis=-1, keepdims=True)
+    ref = z[:3][np.arange(3)[:, None], np.argsort(order, axis=1)]
+    return z[3:].reshape(30, -1) @ ref.mean(0).T
+
+
+def test():
+    _, diag, x, _ = d.recover(*d.load(ROOT / "environment/assets"))
+    order = np.array(diag["reference_ids"]) - 1
+    scores = {"original": previous(x, order)}
+    for n in (128, 256, 512, 1024, 2048, 4096):
+        for slices in (1, 3, 6, 12):
+            scores[f"fft{n}_segments{slices}"] = d.similarities(
+                d.features(x, n, slices), order
+            )
+    for hz in (100, 150, 250, 300, 400):
+        scores[f"smoothing{hz}"] = d.similarities(d.features(x, width_hz=hz), order)
+    truth = np.array(
+        list(json.loads((ROOT / "tests/gt.json").read_text()).values())
+    ).ravel()
+    print("setting independent_hits balanced_hits best_vs_alternative")
+    for name, score in scores.items():
+        lab, margins = d.assign(score)
         print(
-            "median PSD",
-            n,
-            sm,
-            int((S.argmax(-1) + 1 == truth).sum()),
-            "leave out",
-            [
-                int(
-                    (
-                        (z[3:] @ np.delete(r, k, axis=0).mean(0).T).argmax(-1) + 1
-                        == truth
-                    ).sum()
-                )
-                for k in range(3)
-            ],
+            name,
+            (score.argmax(1) + 1 == truth).sum(),
+            (lab.ravel() == truth).sum(),
+            f"{margins.min():.6f}",
         )
+
+
+if __name__ == "__main__":
+    test()

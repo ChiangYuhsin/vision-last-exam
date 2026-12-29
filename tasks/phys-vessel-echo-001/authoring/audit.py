@@ -9,6 +9,7 @@ from pathlib import Path
 import sys
 import numpy as np
 import build
+import sampling
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -37,6 +38,7 @@ def verify(src):
         seed=211,
     )
     # This is the first use of the labels and construction parameters.
+    allocation = sampling.check(src)
     info = read(HERE / "captures.json")
     cfg = read(HERE / "settings.json")
     csvfile = src / "annotations/localisation.csv"
@@ -78,7 +80,8 @@ def verify(src):
     def correct(a):
         return int(np.sum(a == key[3:]))
 
-    assert correct(lab) == 30
+    assert correct(lab) == correct(cropped) == correct(noisy) == 30
+    assert np.all(np.bincount(key[3:].ravel())[1:] == 3)
     rng = np.random.default_rng(cfg["outputs"])
     delays = []
     for _ in range(6):
@@ -111,6 +114,7 @@ def verify(src):
         color = np.column_stack((c.reshape(-1), c.reshape(-1)[idx].T))
     assert len(np.unique(color, axis=0)) == 10
     return dict(
+        acquisition_sessions=allocation,
         source_records=len(ids),
         reference_ids_correct=int(np.sum(key[:3] == order + 1)),
         stage_axes_correct=16,
@@ -130,6 +134,10 @@ def verify(src):
             cosine[:, ~np.eye(10, dtype=bool)].max()
         ),
         points=correct(lab),
+        independent_row_matches=correct(
+            d.similarities(d.features(x), order).argmax(1).reshape(3, 10) + 1
+        ),
+        exact_source_matches=correct(d.classify(np.array(clean), order)[0]),
         trimmed_points=correct(cropped),
         trimmed_min_margin=float(margins.min()),
         perturbed_points=correct(noisy),
