@@ -73,7 +73,7 @@ def magnitude(x, centers, length, nfft, bins):
 
 
 def compare(video, folded, index):
-    # Inputs: 13 x 6 x time x 31 and 13 x 340 x 31. For each candidate
+    # Inputs: 14 x 6 x time x 31 and 14 x 340 x 31. For each candidate
     # audio block search every start from frame 0 through 120 inclusive.
     clips = folded[:, index].reshape(N * LAGS, -1)
     rows = video.reshape(N * 6, -1)

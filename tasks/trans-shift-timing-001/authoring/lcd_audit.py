@@ -40,7 +40,7 @@ def reconstruct(rows, routes):
             midpoint = Fraction(old + new, 2)
             times.append(lead * SAMPLE + (midpoint - start) * STEP)
         assert len(times) == int(row["upshifts"])
-        yield dict(audio=block, delay=delay, start=lead * SAMPLE, upshifts=times)
+        yield dict(audio=block, delays=delay, start=lead * SAMPLE, upshifts=times)
 
 
 def audit(root):
@@ -48,25 +48,35 @@ def audit(root):
         rows = list(csv.DictReader(file))
     reconstructed = list(reconstruct(rows, read(root / "authoring/routing.json")))
     truth = read(root / "tests/gt.json")
-    assert len(reconstructed) == len(truth) == 13
-    assert sorted(r["audio"] for r in reconstructed) == list(range(1, 14))
+    assert len(reconstructed) == len(truth) == 14
+    assert sorted(r["audio"] for r in reconstructed) == list(range(1, 15))
     assert sum(len(r["upshifts"]) for r in reconstructed) == 9
     for row, ref in zip(reconstructed, truth, strict=True):
-        assert row["audio"] == ref["audio"] and row["delay"] == ref["delay"]
+        assert row["audio"] == ref["audio"] and row["delays"] == ref["delays"]
         for field in ("start", "upshifts"):
             a, b = row[field], ref[field]
             if field == "start":
                 a, b = [a], [b]
             assert all(abs(float(x) - y) < 1e-8 for x, y in zip(a, b, strict=True))
 
-    print("13 routes, delays and starts verified. Nine LCD midpoints agree.")
+    print("14 routes, delays and starts verified. Nine LCD midpoints agree.")
     for run in ("high1", "xhigh1"):
-        answer = read(root / "authoring/blind" / run / "answer.json")
+        folder = root / "authoring/blind" / run
+        if (
+            not (folder / "report.json").exists()
+            or not read(folder / "report.json")["valid_format"]
+        ):
+            print(run, "no valid graded output")
+            continue
+        answer = read(folder / "answer.json")
         print(
             run,
             "video, event, reference s, signed error ms, best abs ms +/-1 and +/-2 frames",
         )
         for i, (pred, ref) in enumerate(zip(answer, reconstructed, strict=True), 1):
+            if pred["audio"] != ref["audio"] or pred["delays"] != ref["delays"]:
+                print(i, "different source")
+                continue
             if len(pred["upshifts"]) != len(ref["upshifts"]):
                 print(
                     i,
@@ -97,7 +107,7 @@ def sheet(root, output):
 
     with av.open(str(root / "environment/assets/mount.avi")) as src:
         frames = np.stack([f.to_ndarray(format="gray") for f in src.decode(video=0)])
-    clips = frames.reshape(13, 220, 120, 128)
+    clips = frames.reshape(14, 220, 120, 128)
     Image.fromarray(
         np.vstack([np.hstack(c[[0, 1, 109, 110, 218, 219]]) for c in clips])
     ).save(output)

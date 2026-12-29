@@ -20,6 +20,7 @@ def main(path):
     table = json.loads((HERE / "routing.json").read_text())
     rng = np.random.default_rng(870)
     errors = []
+    failures = 0
     for k, frames in zip(config["video"], video, strict=True):
         y = d.motion(d.shift(frames))[None]
         # Known pair for this calibration only. Search the entire offset range.
@@ -30,14 +31,19 @@ def main(path):
             target = dict(mix)[original]
             feeds = [(first - lead if i == original else i, delay) for i, delay in mix]
             ds, signals = d.separate(combine(mono, [feeds]))
-            assert sorted(ds.tolist()) == sorted(z[1] for z in mix)
-            samples = signals[ds.tolist().index(target)] / 32768
-            tr = d.engine(samples)
-            p = d.profile(y, [tr], np.arange(121) / d.fps + 0.020, (32, 48, 64))
-            where = d.gaussian_filter1d(p.mean(0), 1.0, axis=-1).argmax(-1)
+            if sorted(ds.tolist()) != sorted(z[1] for z in mix):
+                failures += 1
+                if target not in ds.tolist():
+                    continue
+            samples = signals[ds.tolist().index(target)]
+            tr = d.phase_track(samples)
+            p = d.profile(y, [tr], np.arange(121) / d.fps + 0.020, (32, 48, 64, 96))
+            where = d.gaussian_filter1d(p.mean(0)[1], 1.5, axis=-1).argmax(-1)
             errors.append(abs(where[0, 0] / d.fps - lead / 48000))
     print(
-        "new leads",
+        "imperfect delay sets",
+        failures,
+        "estimated leads out of 84",
         len(errors),
         "quantiles",
         np.quantile(errors, [0.5, 0.90, 0.95, 1]),

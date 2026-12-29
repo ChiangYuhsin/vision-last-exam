@@ -30,7 +30,7 @@ from scipy.ndimage import gaussian_filter1d
 from scipy.optimize import linear_sum_assignment
 from scipy.stats import rankdata
 
-N = 13
+N = 14
 FRAMES = 220
 SAMPLES = 136136
 AUDIO_FRAMES = 340

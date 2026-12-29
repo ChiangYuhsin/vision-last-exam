@@ -20,7 +20,7 @@ ROOT = (
     Path(sys.argv[1]).resolve() if sys.argv[1:] else Path(__file__).resolve().parents[1]
 )
 ASSETS = ROOT / "environment/assets"
-N = 13
+N = 14
 FPS = 60000 / 1001
 START = np.arange(121) / FPS
 LENGTH = 220 / FPS
@@ -33,7 +33,7 @@ def no_media():
     order = list(range(1, N + 1))
 
     def rows():
-        return [dict(audio=i, delay=0, start=1.001, upshifts=[]) for i in order]
+        return [dict(audio=i, delays=[0, 0], start=1.001, upshifts=[]) for i in order]
 
     prompt = rows()
     sidecars = sorted(
@@ -97,7 +97,10 @@ def guesses():
             for r in range(3)
         }
     )
-    policies.update(nearest=abs(delays).argmin(1), farthest=abs(delays).argmax(1))
+    policies.update(
+        nearest=np.linalg.norm(delays, axis=2).argmin(1),
+        farthest=np.linalg.norm(delays, axis=2).argmax(1),
+    )
 
     def make(src, lag):
         rows = []
@@ -105,7 +108,9 @@ def guesses():
             s = round(float(START[k]), 7)
             ev = [round(h, 6) for h in scans[i * 3 + j][1] if s <= h < s + LENGTH]
             rows.append(
-                dict(audio=int(i) + 1, delay=int(delays[i, j]), start=s, upshifts=ev)
+                dict(
+                    audio=int(i) + 1, delays=delays[i, j].tolist(), start=s, upshifts=ev
+                )
             )
         return rows
 

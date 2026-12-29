@@ -1,98 +1,16 @@
 [
-  {
-    "audio": 10,
-    "delay": -10,
-    "start": 0.884,
-    "upshifts": []
-  },
-  {
-    "audio": 2,
-    "delay": 16,
-    "start": 0.695,
-    "upshifts": []
-  },
-  {
-    "audio": 6,
-    "delay": 11,
-    "start": 0.38,
-    "upshifts": []
-  },
-  {
-    "audio": 12,
-    "delay": -4,
-    "start": 1.462,
-    "upshifts": [
-      2.545
-    ]
-  },
-  {
-    "audio": 1,
-    "delay": -16,
-    "start": 0.931,
-    "upshifts": []
-  },
-  {
-    "audio": 8,
-    "delay": 14,
-    "start": 0.096,
-    "upshifts": [
-      1.157,
-      3.135
-    ]
-  },
-  {
-    "audio": 4,
-    "delay": -4,
-    "start": 1.547,
-    "upshifts": [
-      2.17
-    ]
-  },
-  {
-    "audio": 9,
-    "delay": -12,
-    "start": 1.991,
-    "upshifts": [
-      3.043
-    ]
-  },
-  {
-    "audio": 5,
-    "delay": 11,
-    "start": 1.666,
-    "upshifts": [
-      3.868,
-      4.724
-    ]
-  },
-  {
-    "audio": 11,
-    "delay": -10,
-    "start": 1.169,
-    "upshifts": []
-  },
-  {
-    "audio": 13,
-    "delay": 16,
-    "start": 0.216,
-    "upshifts": [
-      1.988
-    ]
-  },
-  {
-    "audio": 3,
-    "delay": -13,
-    "start": 0.046,
-    "upshifts": [
-      1.109
-    ]
-  },
-  {
-    "audio": 7,
-    "delay": -10,
-    "start": 1.162,
-    "upshifts": [
-      3.164
-    ]
-  }
+  {"audio":7,"delays":[3,-6],"start":1.8602,"upshifts":[3.85]},
+  {"audio":6,"delays":[-9,13],"start":0.2211,"upshifts":[2.38,3.23]},
+  {"audio":9,"delays":[4,14],"start":1.8393,"upshifts":[2.94]},
+  {"audio":10,"delays":[3,2],"start":0.5255,"upshifts":[1.23]},
+  {"audio":2,"delays":[8,13],"start":1.7726,"upshifts":[2.89]},
+  {"audio":4,"delays":[10,11],"start":0.2127,"upshifts":[]},
+  {"audio":3,"delays":[0,-6],"start":1.977,"upshifts":[3.12,5.03]},
+  {"audio":5,"delays":[2,14],"start":1.1803,"upshifts":[]},
+  {"audio":8,"delays":[-6,8],"start":0.2044,"upshifts":[2.0]},
+  {"audio":1,"delays":[4,-13],"start":1.318,"upshifts":[]},
+  {"audio":12,"delays":[-9,0],"start":0.025,"upshifts":[]},
+  {"audio":14,"delays":[13,2],"start":1.927,"upshifts":[]},
+  {"audio":11,"delays":[12,-11],"start":0.634,"upshifts":[1.25]},
+  {"audio":13,"delays":[11,14],"start":0.4505,"upshifts":[]}
 ]

@@ -65,7 +65,7 @@ def digest(file):
 
 
 def pictures(path, order, out):
-    coords = np.loadtxt(HERE / "crops.txt").reshape((13, 220, 4))
+    coords = np.loadtxt(HERE / "crops.txt").reshape((14, 220, 4))
     shots = {}
     raw = {}
     enhance = cv2.createCLAHE(clipLimit=2.5, tileGridSize=(7, 5))
@@ -133,7 +133,7 @@ def combine(x, table):
             y -= y.mean()
             y /= np.sqrt(np.mean(y * y))
             for c in range(3):
-                j = 48 + (1 - c) * d
+                j = 48 - (d[0], 0, d[1])[c]
                 buf[:, c] += y[j : j + 136136]
         buf *= 3100 / np.sqrt(np.mean(buf**2))
         assert abs(buf).max() < 32767
@@ -147,15 +147,21 @@ def build(path, out):
     data = json.loads((HERE / "segments.json").read_text())
     assert sorted(data["audio"]) == sorted(data["video"])
     clips = pictures(path, data, out)
+    assert digest(out / "display.png") == digest(HERE / "display.png")
     movie(out / "mount.avi", clips)
     with av.open(str(path)) as src:
         frames = list(src.decode(audio=0))
         assert frames[0].time == 0
         mono = np.hstack([f.to_ndarray() for f in frames]).mean(0)
+    import plan
+
+    plan.check(len(mono))
     table = json.loads((HERE / "routing.json").read_text())
     starts = sorted(k for block in table for k, d in block)
     assert min(np.diff(starts)) >= 272272 + 192
-    assert all(len(block) == 3 and len({d for k, d in block}) == 3 for block in table)
+    assert all(
+        len(block) == 3 and len({tuple(d) for k, d in block}) == 3 for block in table
+    )
     write(out / "engine.wav", 24000, combine(mono, table))
     rows = []
     for start in data["video"]:
@@ -169,7 +175,7 @@ def build(path, out):
                 audio=data["audio"].index(start) + 1,
                 start=round(offset, 8),
                 upshifts=times,
-                delay=dict(table[data["audio"].index(start)])[
+                delays=dict(table[data["audio"].index(start)])[
                     round(336 + start * 800.8) - data["lead_samples"][str(start)]
                 ],
             )

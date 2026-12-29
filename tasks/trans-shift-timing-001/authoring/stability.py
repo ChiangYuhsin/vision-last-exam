@@ -34,12 +34,12 @@ def main():
     key = json.loads((ROOT / "tests/gt.json").read_text())
     gt = np.array([v["audio"] - 1 for v in key])
     orig = np.array([v["start"] for v in key])
-    ds = np.array([v["delay"] for v in key])
-    all_ds = np.array(json.loads((ROOT / "authoring/routing.json").read_text()))[
-        :, :, 1
-    ]
-    assert np.array_equal(delays, np.sort(all_ds, axis=1))
-    for p, width in [(m, 1.0) for m in scores] + [(avg, w) for w in [0.5, 1.0, 1.5]]:
+    ds = np.array([v["delays"] for v in key])
+    table = json.loads((ROOT / "authoring/routing.json").read_text())
+    assert delays.tolist() == [sorted(d for _, d in row) for row in table]
+    for p, width in [(m, 1.5) for m in scores] + [
+        (avg, w) for w in (1, 1.25, 1.5, 1.75, 2)
+    ]:
         idx, h, lag, z, e = d.match(p, width)
         src = delays[idx, h]
         delta = abs(lag / d.fps - orig)
@@ -49,25 +49,26 @@ def main():
             "pairs",
             (idx == gt).sum(),
             "delays",
-            (src == ds).sum(),
+            np.all(src == ds, axis=1).sum(),
             "max lag error",
             delta.max(),
             "assignment gap",
             margin(z),
             flush=True,
         )
-        if width == 1:
+        if width == 1.5 and p is avg:
             assert (
                 np.array_equal(idx, gt)
                 and np.array_equal(src, ds)
                 and max(delta) < 0.08
             )
     idx, h, lag, z, e = d.match(avg)
-    runner = np.sort(e[idx, :, np.arange(13)], axis=1)
+    runner = np.sort(e[idx, :, np.arange(14)], axis=1)
     print("source gap", np.min(runner[:, -1] - runner[:, -2]))
-    peak = d.gaussian_filter1d(avg, 1.0, axis=-1)[idx, h, np.arange(13)]
+    peak = d.gaussian_filter1d(avg[1], 1.5, axis=-1)[idx, h, np.arange(14)]
     outside = abs(np.arange(121)[None, :] / d.fps - orig[:, None]) > 0.08
     print("lag gap", np.min(peak.max(1) - np.where(outside, peak, -np.inf).max(1)))
+    print("fourth video", delays[idx[3]], e[idx[3], :, 3], lag[3])
     result = d.solve(avg, delays, b)
     errors = [
         abs(x - y)
@@ -95,12 +96,14 @@ def main():
             name,
             (ix == gt).sum(),
             np.sum(
-                (ix == gt) & (delays[ix, src] == ds) & (abs(lag / d.fps - orig) <= 0.08)
+                (ix == gt)
+                & np.all(delays[ix, src] == ds, axis=1)
+                & (abs(lag / d.fps - orig) <= 0.08)
             ),
             flush=True,
         )
-    video = rng.permutation(13)
-    audio = rng.permutation(13)
+    video = rng.permutation(14)
+    audio = rng.permutation(14)
     shuffled = d.solve(d.calc(a[video], b[audio]).mean(0), delays[audio], b[audio])
     for r in shuffled:
         r["audio"] = int(audio[r["audio"] - 1]) + 1

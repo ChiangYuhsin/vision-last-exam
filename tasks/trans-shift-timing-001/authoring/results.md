@@ -1,48 +1,53 @@
-# Evidence on the distributed files
+# Evidence on the 14-clip, two-delay task
 
-## Controls
+## What can be recovered without the full signal?
 
-The answer includes a permutation of 13 elements. Even with perfect knowledge of timing, a uniform permutation succeeds with probability 1/13! (about 1.61e-10). This bound applies to uniform guessing. Pairing by index gets one pair. Predicting the middle of every audio search interval with that strategy gets no starts within tolerance on that pair.
+A uniformly random video-to-audio permutation has probability 1/14! (about 1.15e-11) of success, even given all other answers. Pairing by index with zero delays, the middle start and no events gives 0 pairs and 0 complete rows. Shuffling that guess using the prompt and any JSON, CSV or TXT sidecars as a seed gives 1 pair and 0 complete rows. The workspace contains no such sidecars.
 
-Video duration is 47.714333 s. Audio duration is 73.740333 s. The 13 pooled three-channel audio block RMS levels range from 3100.000 to 3100.001 PCM units to three decimals. Masked video block means span 81.805 to 81.867 and standard deviations span 43.084 to 43.181. Environmental noise and the varying engine signal are retained. FFV1 packet lengths vary with scene content.
+[Audio alone](audio_only.py) gets the reference separator and engine tracker. The script never opens the video. It scores 121 starts per separated recording with 18 features, both signs and 12 rules for choosing a source. All predictions are fixed before the key is opened. None of the 432 guesses completes a row in index order. Even giving away the exact permutation at scoring time, the median is zero complete rows and the maximum is 3/14. The best delay count is 10 and the best start count is 5, potentially from different guesses.
 
-Each attack uses a single channel at a time without separating the mixture. Both search 121 possible starts for every pair and commit predictions before opening the key. These are necessary conditions only. Neither predicts delays or upshifts. The following results use the center channel. The maxima can come from different probes.
+[Shallow statistics](shortcut_audit.py) include packet sizes, PCM bytes, intensity, frame changes, unsigned motion, zero crossings, RMS, peaks and spectral bands. [Folded spectra](folded.py) use local motion and audio magnitude spectra folded into the camera band, without tracking phase. Each sweep compares every pair over 121 offsets with one unseparated channel. These partial tests do not predict delays or events.
 
-| Method | Variants including ensembles | Median pairs | Best pairs | Best pairs with correct starts |
-| --- | ---: | ---: | ---: | ---: |
-| [Shallow features](shortcut_audit.py) | 3063 | 1 | 6 | 3 |
-| [Folded magnitude spectra](folded.py) | 435 | 1 | 5 | 2 |
+| Method | Variants per channel | Best pair counts, channels 1 / 2 / 3 | Best pairs also within 80 ms |
+| --- | ---: | --- | --- |
+| Shallow statistics | 3063 | 6 / 5 / 6 | 2 / 2 / 2 |
+| Folded spectra | 435 | 5 / 5 / 5 | 4 / 4 / 3 |
 
-The first battery combines 17 video features, nine acoustic features, ten summaries, both signs and three ensembles. Features include first and last observations, packet size, PCM bytes, intensity, frame changes, unsigned motion, zero crossings, RMS, peaks and spectral bands. The second folds audio spectra into the camera band. Comparing each maximum joint score to 2000 random reassignments gives upper-tail probabilities of 0.2314 and 0.5662, respectively. Separate runs on each outer channel with `--channel 1` or `--channel 3` gave at most three and two joint matches, respectively. No tested shortcut solves the alignment problem. This evidence does not exclude untested methods.
+Channel 2 median pair counts are one for both methods. Against 2,000 random reassignments, the respective upper-tail probabilities for the best joint counts are 0.985 and 0.004. The second control detects useful cross-modal structure. Its best result still leaves ten placements wrong. The channel 2 default can be changed with `--channel 1` or `--channel 3`. Block means range from 81.805 to 81.867 in video, and three-channel PCM RMS from 3099.999 to 3100.001. Real engine noise and FFV1 packet lengths vary.
+
+[Motion controls](motion_control.py) retain the full audio model. Duplicating only the badge trace in all three motion slots gives eight correct pairs and seven correct joint placements. Duplicating only its motion relative to the median ignition flow gives 14 correct pairs and sources but misses the start in clip 4. The full model gets all 14. Median inter-landmark displacement per frame ranges from 0.521 to 1.183 pixels across clips and includes road motion and tracking error. [Reversal and scrambling](stability.py) give five and one correct pairs respectively, both with zero joint placements. A new permutation of both files gives identical answers after undoing the permutation.
+
+[Direct bandpass control](hilbert.py) grants both reference separation and optical tracking. It substitutes a fixed-band analytic signal for engine estimation and compares its frame differences with horizontal motion. Across five frequency bands and three window lengths, the maxima are 7/14 pairs and 5/14 paired sources within start tolerance. This is a stronger conventional signal baseline than the single-channel tests.
+
+As a check on index patterns, guessing an increase in every odd-numbered video and none in even videos gets the binary presence flag right in 12/14 cases. Videos 2 and 11 break the pattern. This post hoc rule provides no permutation, source identity, start or event timing. The video order was kept byte-identical to the full pilot.
 
 ## Engineering checks
 
-Against main e4934ef41ba1b04dbfa04913a65ad00a2afb2e10, the task and PR-scope validators each passed with zero warnings. All 122 registry entries are frozen. A full rebuild using the Commons upload reproduces both assets and tests/gt.json byte for byte. See [harbor.json](harbor.json) for hashes, per-job measurements and the Harbor command.
+[Harbor 0.31.0](harbor.json) ran twice per agent using rootless Docker 29.1.3 and Compose 2.40.3 on Linux. Both oracle trials scored 1.0 (14 rows) and both nop trials scored 0.0. Each agent's report was byte-identical across repeats. There were no errored trials or retries. CPU controller delegation was unavailable, so the command used `--cpus ignore`. Harbor skipped an OS check on its temporary image name and logged the absent optional nop answer. A separate build was inspected as linux/amd64. With networking disabled, exactly the two declared files were present in /workspace and neither tests nor solution was mounted.
 
-| Agent | Run 1 | Run 2 | Errors | Retries |
-| --- | ---: | ---: | ---: | ---: |
-| oracle | 1.0 | 1.0 | 0 | 0 |
-| nop | 0.0 | 0.0 | 0 | 0 |
+All nine strict container probes passed. [Regression](regression.py) runs 711 cases through test.sh. [Boundaries](boundaries.py) adds 184 high-precision near-boundary probes and 19,166 replacements spanning every allowed ordered delay pair on every row. [Rebuild](build.py) reproduces both media files, the ground truth and the [LCD review sheet](lcd_report.md). Only the media enter the Docker context as inputs.
 
-Harbor 0.31.0 used rootless Docker 29.1.3 and Compose v2.40.3 on a remote Linux host. The host lacks a delegated CPU controller, so the runs use `--cpus ignore`. Harbor logged a skipped OS check when inspecting the temporary image name. A separate build of the same Dockerfile was inspected as linux/amd64. With networking disabled it reported Python 3.11.18 and exactly the two declared input files in /workspace. No tests, solution or previous answer were present. Harbor also logged an optional download failure for the missing answer on both nop runs. The verifier correctly produced zero and wrote a report. Reports were byte identical across repeats of the same agent. A separate docker run with networking disabled and read-only solution and test mounts scored one, with the same report SHA-256 as the two Harbor oracle runs.
+## Blind protocol
 
-The repository robustness checker ran in a network-disabled container with both strict options for NaN and duplicate keys. All seven probes passed. [regression.py](regression.py) exercised 368 cases through the shell entry point, including missing files, oversized input, invalid UTF-8, nested duplicate keys, wrong numeric types, near-boundary decimals, malformed lists and every transposition of a valid permutation.
+OpenLux served gpt-6.3-astra in separate high and xhigh conversations. The host API adapter supplied the unmodified task and the [tool contract](blind/runs.json). It offered no web tool, search, external data or grading feedback. Each run had 32 Python rounds, up to two image inspections per round, a 600 s execution limit per call and a 7,200 s overall limit. This external coding-agent test is separate from Harbor.
 
-## Blind API protocol
+Model-written Python ran with one CPU and a 4 GiB limit in Bubblewrap with `--unshare-all --die-with-parent --new-session --clearenv --cap-drop ALL`. The interpreter, system libraries and packages were read-only. Each session had its own writable /workspace and private /tmp, /proc and /dev. Only the two hash-checked inputs were initially present. The adapter verified the input hashes before and after code execution. The host retained the API credential. A separate check of the launcher found only loopback, no IPv4 routes, no /tests and no /solution. This describes the execution namespace and does not assert offline API inference.
 
-OpenLux served gpt-6.3-astra. The requested effort was high or xhigh, with a fresh conversation for each. Inference ran over the API. Model-written Python ran in an isolated offline Linux namespace with one CPU, 4 GiB, no network and no access to the reference, verifier, original source or repository. The initial directory contained only the two hash-checked assets. Each model received the unmodified instruction and a tool contract. It could request Python execution and inspect up to two images per turn. There was no web tool or grading feedback. The limits were 32 Python turns, 600 seconds per execution and 7200 seconds overall. This is an external coding-agent self-test, separate from the Harbor oracle and nop runs.
+## Development history
 
-During development an ambiguous LCD boundary led to cancellation of two preliminary conversations before scoring. In the subsequent equal-length pilot both efforts solved all 14 rows with reward one, each using 31 Python rounds. We retained the timing task and required independent recovery of video placement within longer native audio excerpts. We dropped one temporally ambiguous clip and reshuffled the inputs. Xhigh still passed all 13 rows on this mono version using 32 Python turns. We stopped the unfinished high pilot when that candidate was superseded and did not score it. The final task mixes three real ride segments per block and requires the signed delay of the matching source. The trials below used new conversations and only the revised assets. The sample cannot establish a population pass rate below 20 percent.
+Both efforts solved the equal-length 14-row pilot. Xhigh also solved the later 13-row mono candidate. The first three-source task used a single delay per channel step and 13 videos. High achieved 12/13 rows and xhigh 10/13, both reward zero. Those predictions apply only to the earlier task, archived at commit 9adba7f. The current task restores the complete pilot inventory, changes every mix and requires two delays. The [selection record](README.md#what-changed-and-what-was-selected) explains why the earlier exclusions and placement changes matter.
 
-## Final blind runs
+## Results on the released files
 
-| Effort | Python turns | Images | Pairs | Pairs with correct delay | Pairs with correct start | Complete rows | Reward |
+| Effort | Python rounds | Images | Pairs | Also correct source | Pairs with start in tolerance | Complete rows | Reward |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| high | 32 | 19 | 13 | 12 | 12 | 12/13 | 0 |
-| xhigh | 32 | 22 | 13 | 13 | 13 | 10/13 | 0 |
+| high | 32 | 15 | 14 | 13 | 13 | 11/14 | 0 |
+| xhigh | 32 | 29 | 14 | 13 | 12 | 12/14 | 0 |
 
-Both runs wrote valid files before the turn limit. The saved files were scored without repair. High paired video 8 with the correct mix but missed its delay by eight samples and its start by 1.3695 s. It reported an upshift in a downshift-only interval. Xhigh found every source, start and event count. Its first upshift in video 6 and the upshifts in videos 7 and 12 missed the LCD midpoints by 190.15, 205.93 and 207.93 ms. These misses exceed the tolerance even if each reference is moved one frame in the solver's favor.
+**Both failures include the same physical source confusion.** Each paired video 4 with mix 10. Each picked [3, 2] in place of [3, -14], two directions sharing the same channel-1 delay. Their starts were early by 966.79 ms and 573.29 ms respectively. Each reported an increase where the display shows only a decrease. No change to event tolerance alone can correct the source identification.
 
-The observed binary result is 0/1 at each effort. The partial scores are much higher. These two trials do not establish that the model cannot solve the task. Both runs exhausted their Python turn budgets. API transport retries did not receive grading feedback. High had four Python errors, one process exit 137 and one 600 s command timeout. Xhigh had four Python errors. Both continued and completed valid submissions. Only the submitted answers determine the binary outcomes.
+High placed the increase in clip 5 and the first increase in clip 7 late by 176.36 and 172.52 ms. One frame of favorable LCD movement leaves both outside tolerance. Two frames would bring both inside. Xhigh got all nine true increases within tolerance on the correct sources, but placed clip 10's start 212.94 ms late despite choosing the correct source.
 
-[blind/runs.json](blind/runs.json) contains the exact tool contract, requested effort, response model, input digests, timing and execution counts. Each subdirectory includes the answer, report and reward. Run `python authoring/replay.py` to verify the media and runtime hashes, regrade both files and compare reports.
+Both efforts used all 32 Python rounds. High submitted a direct final array after writing an answer in round 32. Xhigh wrote an answer by round 29 and retained an answer file through round 32. Its last response after the execution budget was another code block, which was not executed. The stored workspace file was graded unchanged. High had six Python exits with status 1. Xhigh had three such exits and one exit 137. One API transport timeout was retried in the same xhigh conversation without feedback. Both final submissions passed format checks.
+
+Run [replay.py](replay.py) to verify all runtime hashes and recompute the saved reports. [lcd_audit.py](lcd_audit.py) reports signed timing errors and perturbed bounds on correctly identified sources. Each effort was tested once. These are observed binary failures with high partial accuracy, insufficient to infer a population pass rate.

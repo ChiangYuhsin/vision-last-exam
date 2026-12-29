@@ -25,6 +25,7 @@ def main(path):
     with (HERE / "calibration.csv").open() as source:
         rows = list(csv.DictReader(source))
     errors = []
+    eligible = 0
     all_starts = [
         s for block in json.loads((HERE / "routing.json").read_text()) for s, _ in block
     ]
@@ -33,7 +34,10 @@ def main(path):
         old, new = int(row["old_frame"]), int(row["new_frame"])
         ts = 0.007 + (old + new) * 0.5 / d.fps
         begin = round((ts - 0.75) * 48000)
-        assert all(begin + 72000 <= i or begin >= i + 272272 for i in starts)
+        if not all(begin + 72000 <= i - 96 or begin >= i + 272272 + 96 for i in starts):
+            print(old, "overlaps target, excluded")
+            continue
+        eligible += 1
         t, f, q, _, ok = d.engine(mono[begin : begin + 72000])
         candidates = [
             e["time"] + begin / 48000 - ts
@@ -48,7 +52,7 @@ def main(path):
             ):
                 separate.append(abs(err))
         print(old, round(err, 5) if err is not None else "no detection")
-    print("detected", len(errors), "/", len(rows), "max deviation", max(errors))
+    print("detected", len(errors), "/", eligible, "max deviation", max(errors))
     print("Outside all audio", len(separate), "max deviation", max(separate))
 
 

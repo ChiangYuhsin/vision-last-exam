@@ -7,7 +7,9 @@ import sys
 from decimal import Decimal
 from pathlib import Path
 
-TOLERANCE = Decimal("0.15")
+ROWS = 14
+START_TOL = Decimal("0.08")
+SHIFT_TOL = Decimal("0.15")
 LIMIT = 65536
 
 
@@ -49,26 +51,30 @@ def read(path):
         parse_float=number,
         parse_constant=reject,
     )
-    if type(obj) is not list or len(obj) != 13:
-        raise ValueError("expected 13 rows")
+    if type(obj) is not list or len(obj) != ROWS:
+        raise ValueError(f"expected {ROWS} rows")
     ids = set()
     for item in obj:
         if type(item) is not dict or set(item) != {
             "audio",
             "start",
             "upshifts",
-            "delay",
+            "delays",
         }:
-            raise ValueError("expected audio, delay, start and upshifts")
+            raise ValueError("expected audio, delays, start and upshifts")
         a = item["audio"]
-        if type(a) is not int or a not in range(1, 14) or a in ids:
-            raise ValueError("audio must be a permutation of 1..13")
+        if type(a) is not int or not 1 <= a <= ROWS or a in ids:
+            raise ValueError(f"audio must be a permutation of 1..{ROWS}")
         ids.add(a)
-        if type(item["delay"]) is not int or not -18 <= item["delay"] <= 18:
-            raise ValueError("invalid delay")
-        if type(item["start"]) not in (int, Decimal) or not 0 <= item[
-            "start"
-        ] <= Decimal("2.002"):
+        delays = item["delays"]
+        if (
+            type(delays) is not list
+            or len(delays) != 2
+            or any(type(x) is not int or not -18 <= x <= 18 for x in delays)
+        ):
+            raise ValueError("expected two integer delays in [-18, 18]")
+        start = item["start"]
+        if type(start) not in (int, Decimal) or not 0 <= start <= Decimal("2.002"):
             raise ValueError("invalid start")
         times = item["upshifts"]
         if type(times) is not list or any(
@@ -86,15 +92,14 @@ def grade(answer, truth):
     all_errors = []
     for k, (pred, ref) in enumerate(zip(answer, truth, strict=True), 1):
         paired = pred["audio"] == ref["audio"]
-        delay_ok = pred["delay"] == ref["delay"]
+        delay_ok = pred["delays"] == ref["delays"]
         origin = ref["start"]
-        tol = Decimal("0.08")
-        aligned = origin - tol <= pred["start"] <= origin + tol
+        aligned = origin - START_TOL <= pred["start"] <= origin + START_TOL
         times, events = pred["upshifts"], ref["upshifts"]
         equal = len(times) == len(events)
         errors = [float(abs(x - y)) for x, y in zip(times, events)] if equal else []
         within = equal and all(
-            y - TOLERANCE <= x <= y + TOLERANCE for x, y in zip(times, events)
+            y - SHIFT_TOL <= x <= y + SHIFT_TOL for x, y in zip(times, events)
         )
         if paired:
             all_errors.extend(errors)
@@ -103,7 +108,11 @@ def grade(answer, truth):
             expected_audio=ref["audio"],
             paired=paired,
             delay_correct=delay_ok,
-            delay_error_samples=abs(pred["delay"] - ref["delay"]),
+            delays=pred["delays"],
+            expected_delays=ref["delays"],
+            delay_error_samples=[
+                abs(x - y) for x, y in zip(pred["delays"], ref["delays"], strict=True)
+            ],
             start_abs_error_s=float(abs(origin - pred["start"])),
             aligned=aligned,
             count=len(times),

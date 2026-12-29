@@ -217,21 +217,43 @@ def shifts(t, f, q, ok):
     return sorted(out, key=lambda row: row["time"])
 
 
+def phase_track(samples, width=0.045):
+    """Two crank clocks, in revolutions. Also measure the residual acoustic phase."""
+    t, f, _, _, ok = engine(samples / 32768)
+    sr = 2000
+    audio = resample_poly(samples, 1, 24)
+    tm = np.arange(len(audio)) / sr
+    # Integrate the estimated pitch at 10 ms spacing, then demodulate a
+    # narrow band about the changing crank tone. The phase of that envelope
+    # measures timing variations lost in the smooth harmonic-comb estimate.
+    carrier = np.interp(tm, t + 0.005, np.cumsum(f) * 0.02)
+    baseband = audio * np.exp(-2j * np.pi * carrier)
+    envelope = gaussian_filter1d(baseband, sr * width)
+    phase = np.unwrap(2 * np.pi * carrier + np.angle(envelope)) / (2 * np.pi)
+    return t, f, ok, tm, phase
+
+
 def profile(y, tracks, grid, spans):
-    p, f, ok = np.array(
-        [
-            [
-                np.interp(grid[:, None] + (0.5 + np.arange(219)) / fps, t + d, z)
-                for z, d in [(np.cumsum(f) * 0.01, 0.005), (f, 0), (ok, 0)]
-            ]
-            for t, f, q, g, ok in tracks
-        ]
-    ).transpose(1, 0, 2, 3)
-    result = []
-    for j in range(len(tracks)):
-        z = np.array([score(y, p[j], f[j], ok[j], w) for w in spans])
-        result.append(z @ np.array([1, 0.26, 0.5, 0.08, 0.7, 0.22]) / 2.76)
-    return np.array(result).transpose(1, 0, 3, 2)
+    x = grid[:, None] + (0.5 + np.arange(219)) / fps
+    out = []
+    for t, f, ok, tm, phase in tracks:
+        estimated = np.interp(x, t + 0.005, np.cumsum(f) * 0.02)
+        observed = np.interp(x, tm, phase)
+        hz = np.interp(x, t, 2 * f)
+        mask = np.interp(x, t, ok)
+        levels = []
+        for win in spans:
+            # Horizontal differential motion is least affected by the road.
+            # Both clocks vote on identity. Use all axes and measured phase
+            # for the more local estimate of the recording origin.
+            measured = score(y, observed, hz, mask, win, k=1)
+            model = score(y[:, :, [0, 4]], estimated, hz, mask, win, k=1)
+            identity = 0.5 * (measured[..., [0, 4]].mean(-1) + model.mean(-1))
+            origin = measured @ np.array([1, 0.26, 0.5, 0.08, 0.7, 0.22]) / 2.76
+            levels.append([identity, origin])
+        out.append(levels)
+    # span, statistic, audio, video, lag
+    return np.array(out).transpose(1, 2, 0, 4, 3)
 
 
 def load(work):
@@ -241,7 +263,37 @@ def load(work):
         )
     rate, audio = read(work / "engine.wav")
     assert rate == 24000
-    return video.reshape(13, 220, 120, 128), audio.reshape(13, 136136, 3)
+    return video.reshape(14, 220, 120, 128), audio.reshape(14, 136136, 3)
+
+
+def direction_pairs(correlation):
+    """Fit three directions jointly, enforcing all pairwise lag differences."""
+    from itertools import combinations
+
+    peaks = []
+    for j, limit in enumerate((18, 18, 36)):
+        r = np.arange(-limit, limit + 1)
+        order = r[np.argsort(-correlation[r, j])]
+        keep = []
+        for t in order:
+            if all(abs(t - z) > 2 for z in keep):
+                keep.append(t)
+            if len(keep) == 6:
+                break
+        peaks.append(keep)
+    candidates = [
+        (a, b, b - a) for a in peaks[0] for b in peaks[1] if b - a in peaks[2]
+    ]
+
+    def fit(group):
+        return sum(
+            np.log(max(correlation[k, j], 1e-9))
+            for j, lags in enumerate(zip(*group))
+            for k in lags
+        )
+
+    best = max(combinations(candidates, 3), key=fit)
+    return np.array(sorted((a, b) for a, b, _ in best))
 
 
 def separate(block):
@@ -250,18 +302,19 @@ def separate(block):
     omega = 2 * np.pi * np.arange(len(X)) / n
     # Use all three pairwise delays. Exclude DC and the weak resampling
     # transition band, where phase normalization amplifies quantization noise.
-    freq = np.fft.rfftfreq(n, 1 / 24000)
+    width = 4096
+    frames = np.lib.stride_tricks.sliding_window_view(block, width, axis=0)[
+        :: width // 2
+    ]
+    F = np.fft.rfft(frames * np.hanning(width), axis=-1)
+    freq = np.fft.rfftfreq(width, 1 / 24000)
     support = (freq > 100) & (freq < 10000)
-    cross = X[:, [1, 2, 2]] * X[:, [0, 1, 0]].conj()
-    phase = cross / np.maximum(abs(cross), 1e-10)
-    correlation = np.fft.irfft(phase * support[:, None], n, axis=0)
-    shifts = np.arange(-18, 19)
-    evidence = correlation[shifts, :2].sum(1) + correlation[2 * shifts, 2]
-    ds = np.sort(shifts[np.argsort(evidence)[-3:]])
-    # Regularize singular bins of the three-channel steering matrix.
-    basis = np.exp(
-        -1j * omega[:, None, None] * np.arange(-1, 2)[None, :, None] * ds[None, None, :]
-    )
+    cross = F[:, [0, 2, 2]] * F[:, [1, 1, 0]].conj()
+    phase = (cross / np.maximum(abs(cross), 1e-9)).mean(0)
+    correlation = np.fft.irfft(phase * support, width, axis=-1).T
+    ds = direction_pairs(correlation)
+    lags = np.stack([ds[:, 0], np.zeros(3), ds[:, 1]])
+    basis = np.exp(-1j * omega[:, None, None] * lags[None, :, :])
     A = basis.conj().transpose(0, 2, 1)
     z = np.linalg.solve(A @ basis + 0.00003 * np.eye(3), A @ X[:, :, None])[:, :, 0]
     signals = np.fft.irfft(z, n, axis=0)
@@ -273,26 +326,30 @@ def unpack(raw):
     return np.stack(delays), np.stack(components)
 
 
-def calc(a, components, delay=0.020, spans=(32, 48, 64)):
+def calc(a, components, delay=0.020, spans=(32, 48, 64, 96)):
     # Search over source, block and the 120 extra frame periods.
     y = np.stack([motion(shift(w)) for w in a])
     grid = np.arange(121) / fps + delay
     scores = []
     for streams in components.transpose(1, 0, 2):
-        tracks = [engine(w / 32768) for w in streams]
+        tracks = [phase_track(w) for w in streams]
         scores.append(profile(y, tracks, grid, spans))
-    return np.stack(scores, axis=2)
+    return np.stack(scores, axis=3)
 
 
-def match(P, width=1.0):
-    # Axes are audio block, source within block, video block, lag.
-    smoothed = gaussian_filter1d(P, width, axis=-1)
-    evidence = smoothed.max(-1) - P.mean(-1)
+def match(P, width=1.5):
+    identity, timing = gaussian_filter1d(P, width, axis=-1)
+    # A component can produce a high response for unrelated clips at a
+    # particular lag. Shrink its lag-specific mean towards its pooled mean.
+    background = identity.mean(2, keepdims=True)
+    evidence = (
+        identity - 0.25 * background - 0.75 * background.mean(-1, keepdims=True)
+    ).max(-1)
     best = evidence.max(1)
     idx = linear_sum_assignment(-best.T)[1]
     video = np.arange(len(idx))
     sources = evidence.argmax(1)[idx, video]
-    offsets = smoothed.argmax(-1)[idx, sources, video]
+    offsets = timing.argmax(-1)[idx, sources, video]
     return idx, sources, offsets, best, evidence
 
 
@@ -311,7 +368,7 @@ def solve(P, delays, components):
         out.append(
             dict(
                 audio=int(i) + 1,
-                delay=int(delays[i, h]),
+                delays=delays[i, h].tolist(),
                 start=round(start, 6),
                 upshifts=events,
             )
