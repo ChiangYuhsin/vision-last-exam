@@ -1,0 +1,39 @@
+schema_version = "1.4"
+artifacts = [{ source = "/workspace/answer.json", destination = "answer.json" }]
+
+[task]
+name = "vle/phys-impact-location-001"
+version = "0.1.0"
+description = "Recover an unlogged multisine schedule, simultaneous impact locations and relative loads from differential vibration scans and stereo knock replays on a measured steel plate."
+keywords = ["vle", "vibrometry", "impact-localization", "inverse-problem"]
+
+[metadata]
+benchmark = "Vision's Last Exam (VLE)"
+domain = "D01 Physical Sciences"
+capability = "III. Super-Decoding"
+modality = "audio_visual"
+source_platform = "Mendeley Data and Greatest Hits"
+source_id = "10.17632/snd9j7y5hn.3 Data_steel_plate.mat + Owens et al. 2015-03-20-01-25-43_denoised.wav, all 13 hit events. Controlled reciprocal replay."
+source_license = "CC-BY-4.0"
+face_policy = "strict_zero_face"
+audio_removed = false
+video_resolution = "53x55"
+video_fps = 8
+video_duration_sec = 39.0
+reward_rule = "Exact match on all 960 pair settings and all 52 scan tone numbers."
+
+[agent]
+timeout_sec = 7200
+
+[environment]
+build_timeout_sec = 600
+cpus = 4
+memory_mb = 8192
+storage_mb = 10240
+workdir = "/workspace"
+network_mode = "public"
+
+[verifier]
+timeout_sec = 120
+environment_mode = "shared"
+user = "root"

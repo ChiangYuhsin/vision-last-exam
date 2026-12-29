@@ -1,0 +1,97 @@
+{
+  "harbor": "0.31.0",
+  "engine": "rootless Docker",
+  "command": "harbor run -p tasks/phys-impact-location-001 --agent <agent> --env docker --cpus ignore --jobs-dir <jobs> --job-name <job>",
+  "memory_mb": 8192,
+  "independent_network_none_input_hashes": {
+    "scan.mkv": "e654689df28d39996a30c6f82f3b5dc0628d82016c81512f3cd358145930f887"
+  },
+  "task_files_sha256": {
+    "NOTICE": "e948d48ab817df0bb721d3ae90b91b59131b22b9ddc16c558c85eecdd995ac5c",
+    "environment/Dockerfile": "5f7b2d85a5ba321ccc157c10199ea35864581b2db98a300634dea66138b2055a",
+    "environment/assets/scan.mkv": "e654689df28d39996a30c6f82f3b5dc0628d82016c81512f3cd358145930f887",
+    "instruction.md": "2a2a542bc3e4c1cfb5223ce9fd544be5b82d3bed9abba33acbb0fe7a4191fad1",
+    "solution/solve.py": "3d0086b6d948b2f4585bb80f743d24c7a9d85c98c22c3a43ed2c84cdb18af705",
+    "solution/solve.sh": "8c112ba8af49284f76a0f5b6a9761e1a7a6768a21ded8be0e8bc6f6ed91f6ebc",
+    "task.toml": "227b60a758efc7dd48d286a667e5288042a50264a7b51f8b44572a44e104ba28",
+    "tests/evaluate.py": "be93db6e01d6c5fc32bc498c8488a583c169b2da50197038227676caa6390eb7",
+    "tests/gt.json": "bdc90c09e5c71158d99ac8c9dd83d508f6362c9ab175eb0e7efc7de2b638a904",
+    "tests/test.sh": "3ad6e023014e88289f765a4435e41708b51585584e48665238a244abd9370b07"
+  },
+  "jobs": [
+    {
+      "job": "nop-partial1",
+      "agent": "nop",
+      "mean": 0.0,
+      "n_completed_trials": 1,
+      "n_errored_trials": 0,
+      "n_retries": 0,
+      "report_sha256": "26ac7a62d5213e162d3e31a716cff3f4cb212db9071f0613aa0ecc07e2888c50",
+      "diagnostics": {
+        "valid_format": false,
+        "correct": 0,
+        "total": 1012,
+        "accuracy": 0.0,
+        "exact_rows": 0
+      },
+      "skipped_os_check": true,
+      "optional_download_failed": true
+    },
+    {
+      "job": "nop-partial2",
+      "agent": "nop",
+      "mean": 0.0,
+      "n_completed_trials": 1,
+      "n_errored_trials": 0,
+      "n_retries": 0,
+      "report_sha256": "26ac7a62d5213e162d3e31a716cff3f4cb212db9071f0613aa0ecc07e2888c50",
+      "diagnostics": {
+        "valid_format": false,
+        "correct": 0,
+        "total": 1012,
+        "accuracy": 0.0,
+        "exact_rows": 0
+      },
+      "skipped_os_check": true,
+      "optional_download_failed": true
+    },
+    {
+      "job": "oracle-partial1",
+      "agent": "oracle",
+      "mean": 1.0,
+      "n_completed_trials": 1,
+      "n_errored_trials": 0,
+      "n_retries": 0,
+      "report_sha256": "5550fdbe01f62621f7c9dcb87d0813f51f7d75764b5031428e97f32996e5d93f",
+      "diagnostics": {
+        "valid_format": true,
+        "correct": 1012,
+        "total": 1012,
+        "accuracy": 1.0,
+        "exact_rows": 73,
+        "mae": 0.0
+      },
+      "skipped_os_check": true,
+      "optional_download_failed": false
+    },
+    {
+      "job": "oracle-partial2",
+      "agent": "oracle",
+      "mean": 1.0,
+      "n_completed_trials": 1,
+      "n_errored_trials": 0,
+      "n_retries": 0,
+      "report_sha256": "5550fdbe01f62621f7c9dcb87d0813f51f7d75764b5031428e97f32996e5d93f",
+      "diagnostics": {
+        "valid_format": true,
+        "correct": 1012,
+        "total": 1012,
+        "accuracy": 1.0,
+        "exact_rows": 73,
+        "mae": 0.0
+      },
+      "skipped_os_check": true,
+      "optional_download_failed": false
+    }
+  ]
+}

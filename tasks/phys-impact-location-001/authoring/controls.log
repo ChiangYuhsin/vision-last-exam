@@ -1,0 +1,63 @@
+Single row possibilities 63063000
+Uniform partial schedules, log10 exact -113.14971564457002
+No auxiliary files. Movie bytes 6673363
+video packets 312 bytes 4716 7209
+audio packets 610 bytes 3072 8192
+PCM channel RMS range 67108863.99005119 67108864.00720651
+audio projector maximum departure from integer Gram 7.113752882759172e-06
+controls 54
+control                   settings rows      tones   scans   total    reward
+text ascending            240/960  0/60      0/52    0/13   240/1012   0
+text descending           240/960  0/60      0/52    0/13   240/1012   0
+text first thirteen       240/960  0/60      0/52    0/13   240/1012   0
+text shuffled             232/960  0/60      0/52    0/13   232/1012   0
+file size shift           240/960  0/60      0/52    0/13   240/1012   0
+packet byte means         241/960  0/60      0/52    0/13   241/1012   0
+video packet prefix       240/960  0/60      1/52    0/13   241/1012   0
+video packet entropy      240/960  0/60      0/52    0/13   240/1012   0
+packet lengths            240/960  0/60      0/52    0/13   240/1012   0
+audio RMS envelope        227/960  0/60      0/52    0/13   227/1012   0
+audio zero crossings      233/960  0/60      0/52    0/13   233/1012   0
+audio output power        221/960  0/60      0/52    0/13   221/1012   0
+audio spectral ratio      248/960  0/60      0/52    0/13   248/1012   0
+audio balanced factor     224/960  0/60      0/52    0/13   224/1012   0
+video histogram           240/960  0/60      0/52    0/13   240/1012   0
+video global mean         240/960  0/60      1/52    0/13   241/1012   0
+video global std          240/960  0/60      1/52    0/13   241/1012   0
+video first path          240/960  0/60      0/52    0/13   240/1012   0
+video last path           240/960  0/60      0/52    0/13   240/1012   0
+video mean path           240/960  0/60      0/52    0/13   240/1012   0
+7 steps p1 correlation    247/960  0/60      0/52    0/13   247/1012   0
+7 steps p1 OLS            266/960  0/60      0/52    0/13   266/1012   0
+7 steps p1 NNLS           240/960  0/60      0/52    0/13   240/1012   0
+7 steps p2 correlation    253/960  0/60      0/52    0/13   253/1012   0
+7 steps p2 OLS            258/960  0/60      0/52    0/13   258/1012   0
+7 steps p2 NNLS           250/960  0/60      0/52    0/13   250/1012   0
+3 steps p1 correlation    247/960  0/60      0/52    0/13   247/1012   0
+3 steps p1 OLS            261/960  0/60      0/52    0/13   261/1012   0
+3 steps p1 NNLS           243/960  0/60      0/52    0/13   243/1012   0
+3 steps p2 correlation    244/960  0/60      0/52    0/13   244/1012   0
+3 steps p2 OLS            243/960  0/60      0/52    0/13   243/1012   0
+3 steps p2 NNLS           242/960  0/60      0/52    0/13   242/1012   0
+all maps p1 correlation   207/960  0/60      0/52    0/13   207/1012   0
+all maps p1 OLS           251/960  0/60      0/52    0/13   251/1012   0
+all maps p1 NNLS          230/960  0/60      0/52    0/13   230/1012   0
+all maps p2 correlation   234/960  0/60      0/52    0/13   234/1012   0
+all maps p2 OLS           236/960  0/60      0/52    0/13   236/1012   0
+all maps p2 NNLS          245/960  0/60      0/52    0/13   245/1012   0
+signed projected OLS      224/960  0/60      0/52    0/13   224/1012   0
+signed NNLS               243/960  0/60      0/52    0/13   243/1012   0
+total matched balanced    224/960  0/60      1/52    0/13   225/1012   0
+total p1 correlation      229/960  0/60      1/52    0/13   230/1012   0
+total p1 OLS              256/960  0/60      1/52    0/13   257/1012   0
+total p1 NNLS             235/960  0/60      1/52    0/13   236/1012   0
+total p2 correlation      221/960  0/60      1/52    0/13   222/1012   0
+total p2 OLS              249/960  0/60      1/52    0/13   250/1012   0
+total p2 NNLS             227/960  0/60      1/52    0/13   228/1012   0
+profile matched balanced  224/960  0/60      0/52    0/13   224/1012   0
+profile p1 correlation    245/960  0/60      0/52    0/13   245/1012   0
+profile p1 OLS            241/960  0/60      0/52    0/13   241/1012   0
+profile p1 NNLS           235/960  0/60      0/52    0/13   235/1012   0
+profile p2 correlation    230/960  0/60      0/52    0/13   230/1012   0
+profile p2 OLS            238/960  0/60      0/52    0/13   238/1012   0
+profile p2 NNLS           235/960  0/60      0/52    0/13   235/1012   0

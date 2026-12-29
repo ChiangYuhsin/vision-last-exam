@@ -1,0 +1,294 @@
+{
+  "mode": "Offline Python via a private tool loop. No grader feedback. One independent run per effort and edition. API model identity as returned by OpenLux.",
+  "api_system": "You are the solver in a blind offline multimodal benchmark. Solve the task in the user message, using your own reasoning and experiments. You have a persistent working directory /workspace in an isolated offline Linux sandbox with Python 3.11, NumPy, SciPy, Pillow, OpenCV and PyAV (av), one CPU, 8 GiB RAM. The only initial file is the unmodified movie specified below. Do not use the web, network, outside data, or hidden files. Leave all initial files untouched. No reference code, grading, or correctness feedback is available. To use Python reply with one fenced python code block. The block is executed in a fresh interpreter with all previous files retained, so you can save scripts and arrays and import your own files. Printed stdout and stderr are returned, truncated above 16000 characters. You can return an image for inspection by printing VIEW followed by a space and a PNG basename on a line by itself (up to 2 per round, each up to 1 MiB). The combined task budget is 7200 wall seconds including model calls and at most 32 Python rounds. The per-call Python limit is 600 seconds. Save progress between calls if necessary. Use as many rounds as you need within the budget. Write the required answer.json and respond DONE when finished, or provide the final JSON array directly. Only your final answer file or direct final JSON will be graded. This is Python without shell commands or a compiler. Save your best estimates even if uncertain before you run out of rounds.",
+  "web_search": 0,
+  "editions": [
+    {
+      "edition": "single",
+      "asset_sha256": "07379f1b62429d66fd186e4462928d7ce9af2aba8198fb5ddee37166ce97944d",
+      "instruction_sha256": "c40870df8e263a908d20bef5b5a9990cb19ed5d98243175b4779ef33a50329e7",
+      "trials": {
+        "high": {
+          "valid_format": true,
+          "reward": 1,
+          "correct": 312,
+          "total": 312,
+          "exact_rows": 13,
+          "answer_sha256": "82ec7e5d920b3b416063deb9d3aedae9505538cf0effd56c80776e602b52f427",
+          "model": "gpt-6.3-astra",
+          "effort": "high",
+          "python_rounds": 12,
+          "exit_codes": {
+            "0": 11,
+            "1": 1
+          },
+          "images": 1,
+          "stop": "final",
+          "seconds": 286.5,
+          "model_requests": 13
+        },
+        "xhigh": {
+          "valid_format": true,
+          "reward": 1,
+          "correct": 312,
+          "total": 312,
+          "exact_rows": 13,
+          "answer_sha256": "82ec7e5d920b3b416063deb9d3aedae9505538cf0effd56c80776e602b52f427",
+          "model": "gpt-6.3-astra",
+          "effort": "xhigh",
+          "python_rounds": 6,
+          "exit_codes": {
+            "0": 6
+          },
+          "images": 0,
+          "stop": "final",
+          "seconds": 185.8,
+          "model_requests": 7
+        },
+        "independent": {
+          "valid_format": true,
+          "reward": 1,
+          "correct": 312,
+          "total": 312,
+          "exact_rows": 13,
+          "answer_sha256": "09d3924190cb7b71dae01e0043ce68d94f8155efa6cde8ecd82fe03045e2d50c",
+          "model": "Codex, independent session",
+          "python_rounds": 7
+        }
+      }
+    },
+    {
+      "edition": "comb",
+      "asset_sha256": "d1c608268f6f76cd90f01f3513032931a0db567712fa46d8f60382267a82afad",
+      "instruction_sha256": "4cf0a2d33683156acc13de315f0d6ecba3fe3825f28f29f50e618172c52f0393",
+      "trials": {
+        "high": {
+          "valid_format": true,
+          "reward": 1,
+          "correct": 208,
+          "total": 208,
+          "exact_rows": 13,
+          "answer_sha256": "b8f2a0d557f66a3d9992ab1e481db63f6b656fd938d9da923718e0cd938838ca",
+          "model": "gpt-6.3-astra",
+          "effort": "high",
+          "python_rounds": 10,
+          "exit_codes": {
+            "0": 9,
+            "1": 1
+          },
+          "images": 0,
+          "stop": "final",
+          "seconds": 439.0,
+          "model_requests": 11
+        },
+        "xhigh": {
+          "valid_format": true,
+          "reward": 1,
+          "correct": 208,
+          "total": 208,
+          "exact_rows": 13,
+          "answer_sha256": "b8f2a0d557f66a3d9992ab1e481db63f6b656fd938d9da923718e0cd938838ca",
+          "model": "gpt-6.3-astra",
+          "effort": "xhigh",
+          "python_rounds": 7,
+          "exit_codes": {
+            "0": 7
+          },
+          "images": 0,
+          "stop": "final",
+          "seconds": 143.5,
+          "model_requests": 8
+        },
+        "independent": {
+          "valid_format": true,
+          "reward": 1,
+          "correct": 208,
+          "total": 208,
+          "exact_rows": 13,
+          "answer_sha256": "54243f9b3198293f195e83f846aa6561d1c58ad85a6dc6bc46d88478ad974aca",
+          "model": "Codex, independent session",
+          "python_rounds": 6
+        }
+      }
+    },
+    {
+      "edition": "sweep",
+      "asset_sha256": "a5c0ddc6745a339bd4151185590489bfda50cd9789f793d5ad0baf9cdc91a075",
+      "instruction_sha256": "77e30c66f8961ea0b12306fd0ddfcec5677e111a54fa3e1462adcd48ca106e11",
+      "trials": {
+        "high": {
+          "valid_format": true,
+          "reward": 1,
+          "correct": 1584,
+          "total": 1584,
+          "exact_rows": 216,
+          "loads": {
+            "correct": 960,
+            "total": 960,
+            "exact_rows": 60,
+            "mae": 0.0
+          },
+          "groups": {
+            "correct": 624,
+            "total": 624,
+            "exact_rows": 156,
+            "mae": 0.0
+          },
+          "answer_sha256": "9a93dc751ac1438b5aeec3708c2c38b2371e244e7353eb23620b51d232f52273",
+          "model": "gpt-6.3-astra",
+          "effort": "high",
+          "python_rounds": 13,
+          "exit_codes": {
+            "0": 13
+          },
+          "images": 1,
+          "stop": "final",
+          "seconds": 262.4,
+          "model_requests": 14
+        },
+        "xhigh": {
+          "valid_format": true,
+          "reward": 1,
+          "correct": 1584,
+          "total": 1584,
+          "exact_rows": 216,
+          "loads": {
+            "correct": 960,
+            "total": 960,
+            "exact_rows": 60,
+            "mae": 0.0
+          },
+          "groups": {
+            "correct": 624,
+            "total": 624,
+            "exact_rows": 156,
+            "mae": 0.0
+          },
+          "answer_sha256": "e60fef415f01f8507290210eed90fc62b03d72882fbf55044b885a92b4e85c07",
+          "model": "gpt-6.3-astra",
+          "effort": "xhigh",
+          "python_rounds": 8,
+          "exit_codes": {
+            "0": 8
+          },
+          "images": 1,
+          "stop": "final",
+          "seconds": 239.8,
+          "model_requests": 9
+        },
+        "independent": {
+          "valid_format": true,
+          "reward": 1,
+          "correct": 1584,
+          "total": 1584,
+          "exact_rows": 216,
+          "loads": {
+            "correct": 960,
+            "total": 960,
+            "exact_rows": 60,
+            "mae": 0.0
+          },
+          "groups": {
+            "correct": 624,
+            "total": 624,
+            "exact_rows": 156,
+            "mae": 0.0
+          },
+          "answer_sha256": "e60fef415f01f8507290210eed90fc62b03d72882fbf55044b885a92b4e85c07",
+          "model": "Codex, independent session",
+          "python_rounds": 10
+        }
+      }
+    },
+    {
+      "edition": "partial",
+      "asset_sha256": "e654689df28d39996a30c6f82f3b5dc0628d82016c81512f3cd358145930f887",
+      "instruction_sha256": "2a2a542bc3e4c1cfb5223ce9fd544be5b82d3bed9abba33acbb0fe7a4191fad1",
+      "trials": {
+        "high": {
+          "valid_format": true,
+          "reward": 1,
+          "correct": 1012,
+          "total": 1012,
+          "exact_rows": 73,
+          "loads": {
+            "correct": 960,
+            "total": 960,
+            "exact_rows": 60,
+            "mae": 0.0
+          },
+          "groups": {
+            "correct": 52,
+            "total": 52,
+            "exact_rows": 13,
+            "mae": 0.0
+          },
+          "answer_sha256": "1e7ed368d1a0cf75967cba551bee0a753c403232213c2ed9049b93eccee5b2ff",
+          "model": "gpt-6.3-astra",
+          "effort": "high",
+          "python_rounds": 20,
+          "exit_codes": {
+            "0": 19,
+            "1": 1
+          },
+          "images": 1,
+          "stop": "final",
+          "seconds": 860.9,
+          "model_requests": 21
+        },
+        "xhigh": {
+          "valid_format": true,
+          "reward": 1,
+          "correct": 1012,
+          "total": 1012,
+          "exact_rows": 73,
+          "loads": {
+            "correct": 960,
+            "total": 960,
+            "exact_rows": 60,
+            "mae": 0.0
+          },
+          "groups": {
+            "correct": 52,
+            "total": 52,
+            "exact_rows": 13,
+            "mae": 0.0
+          },
+          "answer_sha256": "1e7ed368d1a0cf75967cba551bee0a753c403232213c2ed9049b93eccee5b2ff",
+          "model": "gpt-6.3-astra",
+          "effort": "xhigh",
+          "python_rounds": 13,
+          "exit_codes": {
+            "0": 13
+          },
+          "images": 2,
+          "stop": "final",
+          "seconds": 749.6,
+          "model_requests": 14
+        },
+        "independent": {
+          "valid_format": true,
+          "reward": 1,
+          "correct": 1012,
+          "total": 1012,
+          "exact_rows": 73,
+          "loads": {
+            "correct": 960,
+            "total": 960,
+            "exact_rows": 60,
+            "mae": 0.0
+          },
+          "groups": {
+            "correct": 52,
+            "total": 52,
+            "exact_rows": 13,
+            "mae": 0.0
+          },
+          "answer_sha256": "a8a8414fe783814b476a39e4f5bb06c78302cff5a19c26afcc9677e2b43e886c",
+          "model": "Codex, independent session",
+          "python_rounds": 12
+        }
+      }
+    }
+  ]
+}
