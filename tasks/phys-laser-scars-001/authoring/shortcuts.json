@@ -1,21 +1,21 @@
 {
   "sites_with_exact_audio": {
-    "fft_min": 0,
-    "fft_max": 1,
-    "first_texture_min": 1,
+    "fft_min": 1,
+    "fft_max": 3,
+    "first_texture_min": 2,
     "first_texture_max": 0,
-    "last_texture_min": 3,
+    "last_texture_min": 6,
     "last_texture_max": 0,
-    "first_std_min": 0,
-    "first_std_max": 0,
+    "first_std_min": 1,
+    "first_std_max": 1,
     "last_std_min": 1,
-    "last_std_max": 0,
-    "first_center_min": 0,
-    "first_center_max": 0,
-    "last_center_min": 1,
+    "last_std_max": 1,
+    "first_center_min": 2,
+    "first_center_max": 2,
+    "last_center_min": 4,
     "last_center_max": 0,
-    "frame_order_min": 0,
-    "frame_order_max": 1
+    "frame_order_min": 1,
+    "frame_order_max": 0
   },
   "rank_hits_given_exact_sites": {
     "rms": 3,

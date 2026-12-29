@@ -1,5 +1,7 @@
 # What the cameras and microphone measured
 
+See [results.md](results.md) for the revised blind trials, controls and container checks.
+
 The question localizes ten laser-induced breakdown spectroscopy (LIBS)
 exposures on real rocks. The imagery is a contact sequence of paired remote
 microscopy surveys bracketing each raster. Different blocks from one raster
@@ -33,8 +35,8 @@ can refer to different processing revisions with the same acquisition clocks.
 
 The first and last image pointings agree with the corresponding LIBS
 pointings. The annotated after mosaics (AFT) provide the numbered red
-aiming crosses. geometry.py records manual readings of these crosses
-and places the last one at the FITS special sample and line, zero-based
+aiming crosses. pointing.py records manual readings of these crosses
+and geometry.py places the last one at the FITS special sample and line, zero-based
 (1059, 1054). Sol 87 requires a (0, -22) translation. The other mosaics
 need no translation. Masking the colored overlays and correlating the
 remaining 117 by 117 green templates against the final images recovered
@@ -43,9 +45,8 @@ that translation at 37/37 marks with minimum correlation 0.978 rounded.
 All ten after fields have centers within one pixel per axis of the
 projected marks. The marks identify targeted neighborhoods. An actual
 scar can be asymmetric or offset from a mark. The controls have at least
-65 pixels of clearance from this scan's projected shots, measured from
-the crop boundary in the after survey. The nominal before clearance is
-70 pixels. Independent masked correlation on the original surveys found
+56 pixels of clearance from this scan's projected shots, measured from
+the crop boundary in each survey. Independent masked correlation on the original surveys found
 at most five pixels per axis of target displacement. No two fields share
 source pixels in a given image. These checks concern the selected scan,
 without assuming that no earlier rover activity ever occurred there.
@@ -71,9 +72,7 @@ first and last arrays are independent permutations of slot indices.
 The builder labels the target by its position in those arrays and sorts
 on the source pressure values. No detector output enters that calculation.
 
-Around each projected after center we matched high-pass texture to the
-earlier survey and jittered the earlier crop by up to five pixels per
-axis. We kept the calibrated BLUE plane before exposure and the RED
+We kept the calibrated BLUE plane before exposure and the RED
 plane afterward. We broke equal-code ties with
 seeded sub-quantum jitter and mapped ranks to 256 levels. Every frame
 has exactly 25 pixels of each level. Quarter turns are independent.
@@ -83,24 +82,41 @@ only format and data chunks. All records have equal lengths. Pressure
 differences are the measured signal, so per-burst normalization would
 destroy the requested physical quantity.
 
-We selected sites with visible compact darkening and mined challenging
-controls from the same survey pair. Candidate centers came from a
-jittered 52-pixel grid away from all current shot locations. We favored
-natural changes that beat the target on simple difference, contrast or
-correlation tests, while checking that the modeled response still
-separates them. The initial pilot used 15 sites with 24 candidates.
-The disjoint version retained ten sites with twelve candidates. In a
-subsequent revision we replaced ten controls and reshuffled both halves
-after a registration-only attack and a displacement audit. In the final
-version the before and after images come from different spectral channels
-of the same real products. We chose controls again under that condition.
-We searched for competing texture matches, dark mineral cores, contrast
-changes and strong residuals across scales. We also excluded controls
-too close to the modeled target response under scale perturbations.
-The frozen
-coordinates make the selection reproducible. Selection used the
-reference detector, so its success here provides a constructive
-solution for this instance and cannot establish generalization.
+### Sampling revision
+
+The original submission excluded controls with competing detector
+responses. The ten previously curated positive sites are retained,
+including their original crop locations and physical observations.
+Those sites were chosen during exploratory work on visible darkening.
+This is a conditional study of those ten exposures, not a random
+sample of all Martian targets. `survey.json` contains only the pinned
+products and positive cohort. It contains no control locations.
+
+We rebuilt all 110 controls and redrew both permutations before
+developing the revised solver. `controls.py` checks product hashes,
+then only uses geometry and the separate green band for selection.
+It never evaluates the blue/red change or reads a detector score.
+
+1. For each sol, shuffle a 15 by 15 grid of pitch 96 about (1024,1024)
+   once with NumPy seed [455, sol]. Keep centers within radius 760 in
+   both nominal surveys. Translate by the endpoint pointing difference.
+2. Require 50 pixels between each control square and the nearest
+   projected shot. Match the green rim (radii 25 through 38 pixels)
+   over translations of up to 20 pixels per axis. Require positive
+   samples and an interior normalized correlation peak of at least 0.75
+   to establish correspondence. Add independent integer jitter up to
+   five pixels per axis to the registered before center.
+3. Enforce clearance in both images and disallow overlap with any
+   retained field. Take the first eleven admissible controls per exposure
+   in sequence. Shuffle each half independently with the same generator.
+   No audio samples enter this process.
+
+The four streams stop at 11, 44, 22 and 33 controls. Of the positions
+visited, 117 failed the field bound, 25 failed scan clearance, 50 failed
+registration and one overlapped. See `controls.json`. Green rim quality
+can correlate with ease of matching. It does not test which site wins.
+The old solver recovered 118/120 matches and 8/10 sites on this draw.
+We kept both misses (blocks 3 and 4) and changed the readout.
 
 ## Constructive solution
 
@@ -108,8 +124,10 @@ The optical model treats the observed change as a local loss of light
 superimposed on camera motion, focus and illumination changes. Independent
 contrast transforms discard absolute radiometry. A normal-score transform
 puts ranks on a common scale. The solver searches rotations and translations
-by band-pass correlation outside the central disk. A maximum-weight
-assignment makes the correspondence one-to-one.
+by band-pass correlation outside the central disk. Full-resolution
+Fourier correlation and maximum-weight assignment make correspondence
+one-to-one. A separate coarse grid supplies orientation and shift for
+the photometric fit.
 
 On each candidate's outer annulus the solver fits an offset, gain,
 a blur difference, spatial derivatives for subpixel motion, and a
@@ -117,19 +135,23 @@ linear illumination gradient. Iterating the registration predicts the
 after image in the absence of a localized change. At the center, a
 compact loss should be positive both at a small scale relative to its
 surround and in a broader smoothed residual. The weaker response limits
-the score. A soft position weight favors near-center changes and
-annular residual power with a noise floor normalizes the response.
-The script selects one peak per block and sorts the pairs by the WAV.
-These are empirical imaging assumptions. No grading tolerance depends
-on the filter settings.
+the score. A soft position weight localizes the loss. The
+score accounts for annular residual power and penalizes variation of
+the local change around a weighted center. This discounts strong
+residuals at heterogeneous mineral edges. The script selects one peak
+per block and sorts the pairs by the WAV.
 
-audit.json records 120/120 texture matches and 10/10 correct sites.
-The weakest winning response was 1.303 times the runner-up. Scaling
-the residual filters by 0.8, 0.9, 1.1 and 1.2 and separately adding
-seeded integer jitter of up to one or three levels preserved all
-matches and sites. The weakest ratio across those trials was 1.156.
-This demonstrates recoverability under tested perturbations. It gives
-no guarantee for arbitrary cameras or rock surfaces.
+We explored filter scales, normalization and local scatter penalties
+on these frozen data. These empirical choices demonstrate instance
+recoverability. They do not determine any label or grading tolerance.
+`audit.json` records 120/120 texture matches and 10/10 correct sites.
+The weakest winning response was 1.079 times the runner-up (block 4).
+Scaling the residual filters by 0.9 or 1.1 and separately adding seeded
+integer jitter of up to one or three levels retained all matches and
+sites. At 0.8 and 1.2 the site counts fall to 9/10 and 8/10, respectively.
+All 120 correspondences survive each test. Ten independent quarter-turn
+reshuffles yielded 100/100 sites and 1200/1200 correspondences. These
+are repeated views of the same inputs, not independent exposures.
 
 ## Same-band sanity check
 
@@ -158,9 +180,12 @@ the [bundle](https://pds-geosciences.wustl.edu/m2020/urn-nasa-pds-mars2020_super
 use data_radcal_rmi for the two FITS images per sol, data_special_rmi
 for the annotated PNGs and data_calibrated_audio for CA0 FITS. Each
 collection uses sol_NNNNN with a five-digit sol number. Only the first
-six commands below need the archive files or the rebuild directory.
+nine commands below need the archive files or the rebuild directory.
 
 ```sh
+python authoring/controls.py /data/flat rebuilt-source.json > counts.json
+cmp rebuilt-source.json authoring/source.json
+cmp counts.json authoring/controls.json
 python authoring/geometry.py /data/flat
 python authoring/same_band.py /data/flat
 python authoring/build.py /data/flat rebuilt
@@ -170,6 +195,7 @@ cmp rebuilt/gt.json tests/gt.json
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 python authoring/audit.py
 python authoring/shortcuts.py
+python authoring/audio_only.py
 python authoring/rotations.py
 python authoring/regression.py
 python authoring/replay.py

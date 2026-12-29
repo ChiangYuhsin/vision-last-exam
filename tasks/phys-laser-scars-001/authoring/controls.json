@@ -1,0 +1,30 @@
+{
+  "87": {
+    "footprint": 3,
+    "field": 38,
+    "registration": 1,
+    "overlap": 0,
+    "accepted": 11
+  },
+  "162": {
+    "footprint": 7,
+    "field": 24,
+    "registration": 9,
+    "overlap": 0,
+    "accepted": 44
+  },
+  "168": {
+    "footprint": 6,
+    "field": 12,
+    "registration": 8,
+    "overlap": 1,
+    "accepted": 22
+  },
+  "188": {
+    "footprint": 9,
+    "field": 43,
+    "registration": 32,
+    "overlap": 0,
+    "accepted": 33
+  }
+}

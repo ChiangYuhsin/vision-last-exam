@@ -1,0 +1,238 @@
+{
+  "protocol": "Independent GPT-6 coding agent given instruction.md alone. No media or sidecars. The workspace has no auxiliary data files, so the same prediction tests the no-media metadata condition.",
+  "prediction": {
+    "pairs": [
+      [
+        6,
+        19
+      ],
+      [
+        194,
+        210
+      ],
+      [
+        217,
+        237
+      ],
+      [
+        176,
+        190
+      ],
+      [
+        81,
+        94
+      ],
+      [
+        126,
+        134
+      ],
+      [
+        56,
+        64
+      ],
+      [
+        105,
+        116
+      ],
+      [
+        153,
+        160
+      ],
+      [
+        25,
+        38
+      ]
+    ]
+  },
+  "diagnostic": {
+    "valid_format": true,
+    "correct_points": 0,
+    "total_points": 10,
+    "continuous_score": 0.0,
+    "reward": 0,
+    "sites": 0,
+    "mean_absolute_rank_error": 3.0,
+    "positions": [
+      {
+        "block": 1,
+        "reported_rank": 1,
+        "true_rank": 5,
+        "rank_error": 4,
+        "prediction": [
+          6,
+          19
+        ],
+        "expected": [
+          10,
+          16
+        ],
+        "before_ok": false,
+        "after_ok": false,
+        "site_ok": false,
+        "correct": false
+      },
+      {
+        "block": 9,
+        "reported_rank": 2,
+        "true_rank": 10,
+        "rank_error": 8,
+        "prediction": [
+          194,
+          210
+        ],
+        "expected": [
+          193,
+          214
+        ],
+        "before_ok": false,
+        "after_ok": false,
+        "site_ok": false,
+        "correct": false
+      },
+      {
+        "block": 10,
+        "reported_rank": 3,
+        "true_rank": 6,
+        "rank_error": 3,
+        "prediction": [
+          217,
+          237
+        ],
+        "expected": [
+          221,
+          239
+        ],
+        "before_ok": false,
+        "after_ok": false,
+        "site_ok": false,
+        "correct": false
+      },
+      {
+        "block": 8,
+        "reported_rank": 4,
+        "true_rank": 1,
+        "rank_error": 3,
+        "prediction": [
+          176,
+          190
+        ],
+        "expected": [
+          174,
+          189
+        ],
+        "before_ok": false,
+        "after_ok": false,
+        "site_ok": false,
+        "correct": false
+      },
+      {
+        "block": 4,
+        "reported_rank": 5,
+        "true_rank": 3,
+        "rank_error": 2,
+        "prediction": [
+          81,
+          94
+        ],
+        "expected": [
+          77,
+          87
+        ],
+        "before_ok": false,
+        "after_ok": false,
+        "site_ok": false,
+        "correct": false
+      },
+      {
+        "block": 6,
+        "reported_rank": 6,
+        "true_rank": 4,
+        "rank_error": 2,
+        "prediction": [
+          126,
+          134
+        ],
+        "expected": [
+          126,
+          138
+        ],
+        "before_ok": true,
+        "after_ok": false,
+        "site_ok": false,
+        "correct": false
+      },
+      {
+        "block": 3,
+        "reported_rank": 7,
+        "true_rank": 7,
+        "rank_error": 0,
+        "prediction": [
+          56,
+          64
+        ],
+        "expected": [
+          55,
+          72
+        ],
+        "before_ok": false,
+        "after_ok": false,
+        "site_ok": false,
+        "correct": false
+      },
+      {
+        "block": 5,
+        "reported_rank": 8,
+        "true_rank": 8,
+        "rank_error": 0,
+        "prediction": [
+          105,
+          116
+        ],
+        "expected": [
+          103,
+          111
+        ],
+        "before_ok": false,
+        "after_ok": false,
+        "site_ok": false,
+        "correct": false
+      },
+      {
+        "block": 7,
+        "reported_rank": 9,
+        "true_rank": 2,
+        "rank_error": 7,
+        "prediction": [
+          153,
+          160
+        ],
+        "expected": [
+          147,
+          168
+        ],
+        "before_ok": false,
+        "after_ok": false,
+        "site_ok": false,
+        "correct": false
+      },
+      {
+        "block": 2,
+        "reported_rank": 10,
+        "true_rank": 9,
+        "rank_error": 1,
+        "prediction": [
+          25,
+          38
+        ],
+        "expected": [
+          33,
+          46
+        ],
+        "before_ok": false,
+        "after_ok": false,
+        "site_ok": false,
+        "correct": false
+      }
+    ]
+  }
+}

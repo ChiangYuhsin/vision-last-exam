@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import numpy as np
+from pointing import marks
 import csv
 import sys
 import json
@@ -17,53 +18,6 @@ task = Path(__file__).resolve().parents[1]
 config = json.loads((task / "authoring/source.json").read_text())
 for name, sha in config["sha256"].items():
     assert hashlib.sha256((src / name).read_bytes()).hexdigest() == sha
-marks = {
-    "87": [
-        (1784, 1054),
-        (1703, 1056),
-        (1625, 1059),
-        (1543, 1061),
-        (1463, 1064),
-        (1382, 1066),
-        (1302, 1069),
-        (1220, 1071),
-        (1139, 1074),
-        (1059, 1076),
-    ],
-    "162": [
-        (1223, 1232),
-        (1134, 1232),
-        (1041, 1232),
-        (1224, 1146),
-        (1137, 1146),
-        (1042, 1146),
-        (1236, 1054),
-        (1150, 1054),
-        (1059, 1054),
-    ],
-    "168": [
-        (1233, 1236),
-        (1140, 1236),
-        (1045, 1236),
-        (1234, 1150),
-        (1140, 1150),
-        (1045, 1150),
-        (1245, 1054),
-        (1152, 1054),
-        (1059, 1054),
-    ],
-    "188": [
-        (1312, 1242),
-        (1186, 1242),
-        (1061, 1242),
-        (1312, 1149),
-        (1185, 1149),
-        (1059, 1149),
-        (1314, 1054),
-        (1186, 1054),
-        (1059, 1054),
-    ],
-}
 records = list(csv.DictReader((task / "authoring/observations.csv").open()))
 
 

@@ -29,6 +29,30 @@ def main():
     }
     for name, digest in harbor["task_files_sha256"].items():
         assert sha(ROOT / name) == digest, name
+    probe = read(ROOT / "authoring/no_media.json")
+    with TemporaryDirectory() as tmp:
+        pred, score, report = (Path(tmp) / x for x in ["guess", "reward", "report"])
+        pred.write_text(json.dumps(probe["prediction"]))
+        subprocess.run(
+            [
+                sys.executable,
+                "-I",
+                ROOT / "tests/evaluate.py",
+                pred,
+                ROOT / "tests/gt.json",
+                score,
+                report,
+            ],
+            check=True,
+        )
+        assert read(report) == probe["diagnostic"]
+        assert int(score.read_text()) == probe["diagnostic"]["reward"]
+        print(
+            "text only",
+            probe["diagnostic"]["correct_points"],
+            "reward",
+            score.read_text().strip(),
+        )
     for name, trial in runs["trials"].items():
         pred = B / name / "answer.json"
         assert (sha(pred) if pred.is_file() else None) == trial["digest"]

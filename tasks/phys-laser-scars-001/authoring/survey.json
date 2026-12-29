@@ -1,0 +1,178 @@
+{
+  "products": {
+    "87": {
+      "images": [
+        "scam_0087_0674660349_223_ci__scam01087_hastah_tsaadah_______01p01.fits",
+        "scam_0087_0674662038_264_ci__scam01087_hastah_tsaadah_______10p01.fits"
+      ],
+      "geometry": "ascam_sol0087_scam01087_mos_fr08_aft_rgb_lri_hastah_tsaadah_______p01.png"
+    },
+    "162": {
+      "images": [
+        "scam_0162_0681321895_548_ci__scam02162_guillaumes_162_scam__01p01.fits",
+        "scam_0162_0681324168_301_ci__scam02162_guillaumes_162_scam__09p01.fits"
+      ],
+      "geometry": "ascam_sol0162_scam02162_mos_fr08_aft_rgb_lri_guillaumes_162_scam__p01.png"
+    },
+    "168": {
+      "images": [
+        "scam_0168_0681854935_190_ci__scam02168_guillaumes_168_scam__01p01.fits",
+        "scam_0168_0681857128_229_ci__scam02168_guillaumes_168_scam__09p01.fits"
+      ],
+      "geometry": "ascam_sol0168_scam02168_mos_fr08_aft_rgb_lri_guillaumes_168_scam__p01.png"
+    },
+    "188": {
+      "images": [
+        "scam_0188_0683628519_639_ci__scam01188_bellegarde_188_scam__01p01.fits",
+        "scam_0188_0683630805_266_ci__scam01188_bellegarde_188_scam__09p01.fits"
+      ],
+      "geometry": "ascam_sol0188_scam01188_mos_fr08_aft_rgb_lri_bellegarde_188_scam__p01.png"
+    }
+  },
+  "sha256": {
+    "scam_0168_0681856937_663_ca0_scam02168_guillaumes_168_scam__09p02.fits": "3d430a6304eb98ddafbb1e66fdfa4b04d1bd0fae0e452382e98606faedd0563a",
+    "scam_0188_0683630604_334_ca0_scam01188_bellegarde_188_scam__09p02.fits": "5526303b14bb91cbb774962dd2cd9af37ecc82199d3546a24d53c9e8fff2c864",
+    "scam_0188_0683630070_357_ca0_scam01188_bellegarde_188_scam__07p02.fits": "45071317d2a212558b014ccc3c1653290189a9785c04675ae23f5ceb979cc45e",
+    "scam_0162_0681323978_151_ca0_scam02162_guillaumes_162_scam__09p02.fits": "710ca1d5a93e2637f98131453a4df0ff5b70af91449c57d411aab0b9fb83811b",
+    "scam_0188_0683629086_327_ca0_scam01188_bellegarde_188_scam__03p02.fits": "9b65c83abf0ffe65bc1d7b90125bd3df3ecd1b4f2f138dd315473e842f0e7b20",
+    "scam_0162_0681322996_085_ca0_scam02162_guillaumes_162_scam__05p02.fits": "29465fad5963bf27bf338ee64070dc3e959de24121c617a3ff55cfb7e5a43fc9",
+    "scam_0087_0674660453_555_ca0_scam01087_hastah_tsaadah_______01p02.fits": "a3da4ae0f835fe4bb051d238fe84aa76adf5ec33e249b46167c7306be8271da8",
+    "scam_0162_0681322227_093_ca0_scam02162_guillaumes_162_scam__02p02.fits": "b9bed6f2215f013e76cf5f7c81ee2c74eb8c74108a8ca8429e1f8217deca8cd6",
+    "scam_0168_0681855043_571_ca0_scam02168_guillaumes_168_scam__01p02.fits": "320e70d61eeb5fcedc879da666a1e9d48be520790307c51fcdf8c46133d625ff",
+    "scam_0162_0681322006_107_ca0_scam02162_guillaumes_162_scam__01p02.fits": "6a69bcdc1c7c1bb752e9b35d476ecb9aaa09216113e067f52de2a6cdf1487be1",
+    "scam_0087_0674660349_223_ci__scam01087_hastah_tsaadah_______01p01.fits": "e294e928aaaba474b750b7c431f0438c7d76bf4ccc61de746e96e8e6ae92b121",
+    "scam_0087_0674662038_264_ci__scam01087_hastah_tsaadah_______10p01.fits": "04c5b28300d200c280afdd234cf3d0bad0a283410a8e25bbe97f600746b51a6a",
+    "ascam_sol0087_scam01087_mos_fr08_aft_rgb_lri_hastah_tsaadah_______p01.png": "fdb14e63a87321102136fdaa3fe2f36ce214bcebf2ed8477f4f4cc5f37a684d6",
+    "scam_0162_0681321895_548_ci__scam02162_guillaumes_162_scam__01p01.fits": "7f043d5380e2ea3d095fec0f9081d7568bf3857405aa88e518845bdf027f0f6b",
+    "scam_0162_0681324168_301_ci__scam02162_guillaumes_162_scam__09p01.fits": "f7b5acd32b92f7c310f756e3cc94c26e5b6e770455a0858fbab99f2687624924",
+    "ascam_sol0162_scam02162_mos_fr08_aft_rgb_lri_guillaumes_162_scam__p01.png": "bc2259cc3601a9a7971a2ce27a30fdc918c38317263dd6943a77aa10a349e1b9",
+    "scam_0168_0681854935_190_ci__scam02168_guillaumes_168_scam__01p01.fits": "f47b211a631f8c71400c8f7c2bb0e9071e0340c3cfa16d11ca2747b730ecaa3a",
+    "scam_0168_0681857128_229_ci__scam02168_guillaumes_168_scam__09p01.fits": "0d901e8382d82d911f0b6a2c5514f5f5cd2ea193c51a020e61bc185c7673f4b2",
+    "ascam_sol0168_scam02168_mos_fr08_aft_rgb_lri_guillaumes_168_scam__p01.png": "255be170dc1d6e1f604bcf96abf2f0f195b3424571f5fee6af0a27fb304a0887",
+    "scam_0188_0683628519_639_ci__scam01188_bellegarde_188_scam__01p01.fits": "9184cd167562d41f8b2fe1f80b951c681e6edc4e875cec4f48b1b652b6931c51",
+    "scam_0188_0683630805_266_ci__scam01188_bellegarde_188_scam__09p01.fits": "54b22662607d5bb6c9a6c0b27a6cd8e5b9135638d2a4685e97f50a609e12b634",
+    "ascam_sol0188_scam01188_mos_fr08_aft_rgb_lri_bellegarde_188_scam__p01.png": "e6450e61c7b8daf620dad4ebd8be43a7ed9356d952395cc98032c1f0770f0a6c"
+  },
+  "cases": [
+    {
+      "s": 168,
+      "site": 9,
+      "audio": "scam_0168_0681856937_663_ca0_scam02168_guillaumes_168_scam__09p02.fits",
+      "target": [
+        885,
+        879,
+        1059,
+        1054,
+        247199493844610
+      ]
+    },
+    {
+      "s": 188,
+      "site": 9,
+      "audio": "scam_0188_0683630604_334_ca0_scam01188_bellegarde_188_scam__09p02.fits",
+      "target": [
+        811,
+        862,
+        1059,
+        1054,
+        98062453201897
+      ]
+    },
+    {
+      "s": 188,
+      "site": 7,
+      "audio": "scam_0188_0683630070_357_ca0_scam01188_bellegarde_188_scam__07p02.fits",
+      "target": [
+        1064,
+        864,
+        1314,
+        1054,
+        22212501475213
+      ]
+    },
+    {
+      "s": 162,
+      "site": 9,
+      "audio": "scam_0162_0681323978_151_ca0_scam02162_guillaumes_162_scam__09p02.fits",
+      "target": [
+        893,
+        881,
+        1059,
+        1054,
+        122753090990360
+      ]
+    },
+    {
+      "s": 188,
+      "site": 3,
+      "audio": "scam_0188_0683629086_327_ca0_scam01188_bellegarde_188_scam__03p02.fits",
+      "target": [
+        811,
+        1058,
+        1061,
+        1242,
+        226180222200606
+      ]
+    },
+    {
+      "s": 162,
+      "site": 5,
+      "audio": "scam_0162_0681322996_085_ca0_scam02162_guillaumes_162_scam__05p02.fits",
+      "target": [
+        970,
+        972,
+        1137,
+        1146,
+        63130557508552
+      ]
+    },
+    {
+      "s": 87,
+      "site": 1,
+      "audio": "scam_0087_0674660453_555_ca0_scam01087_hastah_tsaadah_______01p02.fits",
+      "target": [
+        1059,
+        1055,
+        1784,
+        1032,
+        110333039232130
+      ]
+    },
+    {
+      "s": 162,
+      "site": 2,
+      "audio": "scam_0162_0681322227_093_ca0_scam02162_guillaumes_162_scam__02p02.fits",
+      "target": [
+        973,
+        1058,
+        1134,
+        1231,
+        196756710859484
+      ]
+    },
+    {
+      "s": 168,
+      "site": 1,
+      "audio": "scam_0168_0681855043_571_ca0_scam02168_guillaumes_168_scam__01p02.fits",
+      "target": [
+        1058,
+        1055,
+        1233,
+        1235,
+        97157220493355
+      ]
+    },
+    {
+      "s": 162,
+      "site": 1,
+      "audio": "scam_0162_0681322006_107_ca0_scam02162_guillaumes_162_scam__01p02.fits",
+      "target": [
+        1055,
+        1050,
+        1223,
+        1231,
+        76793967617149
+      ]
+    }
+  ]
+}
