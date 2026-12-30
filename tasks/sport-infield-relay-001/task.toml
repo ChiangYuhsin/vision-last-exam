@@ -1,0 +1,38 @@
+schema_version = "1.4"
+artifacts = [{ source = "/workspace/answer.json", destination = "answer.json" }]
+
+[task]
+name = "vle/sport-infield-relay-001"
+version = "0.1.0"
+description = "Recover pre-pitch occupancy and defensive alignment at pickup plus infield putouts from a multiplexed lensless replay of 16 documented baseball plays."
+keywords = ["vle", "baseball", "force play", "computational imaging", "tracking"]
+
+[metadata]
+benchmark = "Vision's Last Exam (VLE)"
+domain = "D07 Competitive Sports"
+capability = "III. Super-Decoding"
+modality = "multi_image"
+image_count = 36
+image_resolution = "64x64 (35 exposure sheets), 288x288 (calibration)"
+audio_removed = true
+face_policy = "strict_zero_face"
+source_platform = "Retrosheet via Chadwick Baseball Bureau, GitHub, controlled optical simulation"
+source_id = "chadwickbureau/retrosheet@2879a55fc63df2700979ea7d62eb5938bfe180d0/seasons/2024 (authoring/plays.json), matthewachan/DiffuserCam@60b40234c2ef26b669b33dc1faa518aeb33848fe/img/psf.tif"
+source_license = "Retrosheet permission with attribution (NOTICE), MIT (DiffuserCam), Original-Synthetic-CC-BY-4.0 (replay)"
+reward_rule = "1 iff all 16 shutter, occupancy, first putout base, defender sequence, pickup tick and alignment records are exact, ignoring row order. Otherwise 0."
+
+[agent]
+timeout_sec = 7200
+
+[environment]
+build_timeout_sec = 900
+cpus = 1
+memory_mb = 4096
+storage_mb = 8192
+workdir = "/workspace"
+network_mode = "public"
+
+[verifier]
+timeout_sec = 120
+environment_mode = "shared"
+user = "root"

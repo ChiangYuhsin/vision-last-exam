@@ -1,0 +1,191 @@
+{
+  "environment": {
+    "agent": "GPT-6 family Codex agents, separate fresh contexts",
+    "web_search": 0,
+    "network": "unshared Linux network namespace (bubblewrap) for Python",
+    "cpu": 1,
+    "memory_gib": 4,
+    "packages": [
+      "NumPy",
+      "SciPy",
+      "Pillow"
+    ],
+    "python": "3.11",
+    "requested_budget": "Initially ten minutes and 32 Python calls. All three trials allowed an extension to about 14 minutes and 40 calls. Short pilot, not the full Harbor time limit.",
+    "inputs": "instruction.md and the 36 PNGs only. No feedback from evaluator. No external model APIs."
+  },
+  "prompt_sha256": "07214114a86e4fe48ab6ac10dcc545836468218741fca9e99fbd0273693d895a",
+  "earlier_versions": [
+    {
+      "version": 1,
+      "change": "24 slots, direct intensities",
+      "scored_trials": 2,
+      "exact_records_per_trial": [
+        16,
+        16
+      ],
+      "reward_per_trial": [
+        1,
+        1
+      ]
+    },
+    {
+      "version": 2,
+      "change": "8 slots, direct intensities",
+      "scored_trials": 3,
+      "exact_records_per_trial": [
+        16,
+        16,
+        16
+      ],
+      "reward_per_trial": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "version": 3,
+      "change": "unsigned temporal differences",
+      "scored_trials": 3,
+      "exact_records_per_trial": [
+        16,
+        16,
+        16
+      ],
+      "reward_per_trial": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "version": 4,
+      "change": "same-slot differences and spatial subsampling",
+      "scored_trials": 3,
+      "exact_records_per_trial": [
+        16,
+        16,
+        16
+      ],
+      "reward_per_trial": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "version": 5,
+      "change": "local gain",
+      "scored_trials": 3,
+      "exact_records_per_trial": [
+        16,
+        16,
+        16
+      ],
+      "reward_per_trial": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "version": 6,
+      "change": "staggered exposures, 40x40",
+      "scored_trials": 3,
+      "exact_records_per_trial": [
+        16,
+        16,
+        16
+      ],
+      "reward_per_trial": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "version": 7,
+      "change": "log readout, 24x24",
+      "scored_trials": 3,
+      "exact_records_per_trial": [
+        16,
+        16,
+        16
+      ],
+      "reward_per_trial": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "version": 8,
+      "change": "16x16 log readout, event log without pickup and alignment",
+      "scored_trials": 3,
+      "exact_records_per_trial": [
+        16,
+        16,
+        16
+      ],
+      "reward_per_trial": [
+        1,
+        1,
+        1
+      ]
+    }
+  ],
+  "trials": [
+    {
+      "trial": 1,
+      "answer_sha256": "38b6249d079d02414747e5c2314db3948ee87cd3a334bccfa11a19b4a528c99d",
+      "reward": 1,
+      "scorable": true,
+      "totals": {
+        "found": 16,
+        "occupancy": 16,
+        "target": 16,
+        "defenders": 16,
+        "pickup": 16,
+        "alignment": 16,
+        "correct_positions": 96,
+        "exact": 16
+      },
+      "misses": []
+    },
+    {
+      "trial": 2,
+      "answer_sha256": "dab8a3055628ba567d4499ee73285725a3feb7bafd80db1eaf1f5df8172e235c",
+      "reward": 1,
+      "scorable": true,
+      "totals": {
+        "found": 16,
+        "occupancy": 16,
+        "target": 16,
+        "defenders": 16,
+        "pickup": 16,
+        "alignment": 16,
+        "correct_positions": 96,
+        "exact": 16
+      },
+      "misses": []
+    },
+    {
+      "trial": 3,
+      "answer_sha256": "78800999d52bcb769a4133ef5aaf6896f13f845300b380b6c00d22d7563374f4",
+      "reward": 1,
+      "scorable": true,
+      "totals": {
+        "found": 16,
+        "occupancy": 16,
+        "target": 16,
+        "defenders": 16,
+        "pickup": 16,
+        "alignment": 16,
+        "correct_positions": 96,
+        "exact": 16
+      },
+      "misses": []
+    }
+  ]
+}
