@@ -1,0 +1,69 @@
+{
+  "harbor": "0.31.0",
+  "engine": "rootless Docker",
+  "command": "harbor run -p tasks/ind-capper-lineage-001 --agent <agent> --cpus ignore --jobs-dir <jobs> --job-name <job>",
+  "memory_mb": 4096,
+  "independent_network_none_input_hashes": {
+    "meter.png": "bc07668ffe06e434d0dca814117beb7dd3b5f1ad10dbf5d06e74614476b8e288",
+    "line.mp4": "9b04db5b12842b8be1130cf9714c01800334e7f641d022b5c99e45bf55ad09f6"
+  },
+  "task_files_sha256": {
+    "NOTICE": "7748b82ae84751cd868bcc916b755b9c33f9e32af8a591ae4d4e943f4cdc8cc5",
+    "environment/Dockerfile": "51f4e32cd301aa5153e2320e3a4c6c643f7d5a9fabc07b571a2fd6bd65e7c379",
+    "environment/assets/line.mp4": "9b04db5b12842b8be1130cf9714c01800334e7f641d022b5c99e45bf55ad09f6",
+    "environment/assets/meter.png": "bc07668ffe06e434d0dca814117beb7dd3b5f1ad10dbf5d06e74614476b8e288",
+    "instruction.md": "adc29a1e3246a298429f4adadb5c0513b37a82591d5ba6ec670b18c7334f71d0",
+    "solution/recover.py": "fc6cc81c60ee699a845509de32e4d755b6a7391201ee59d9faa5c4f4cffedc5b",
+    "solution/solve.sh": "24f50c7ef18ff476dc03a51804d7e62d16f94a1e2d344d664dc52fcac68fadb4",
+    "task.toml": "5bd592e9048be1fd5f8ec53e12344799a6496dac63e00c967ded86f1ae5de9fd",
+    "tests/evaluate.py": "b84d8b2058cd16154af30ac900c0e82c0840e8a14863ab1d7fa0a5ff87686337",
+    "tests/gt.json": "439edeb6e953e7916a0bb20663145f91885819033a09eb1f9887cbd778e4ad3a",
+    "tests/test.sh": "ec06904ff15e5d151c777fd2b5b488033bcf021f92d81bd3d7f5fab83f8e8dcc"
+  },
+  "jobs": [
+    {
+      "job": "nop-dual1",
+      "agent": "nop",
+      "mean": 0.0,
+      "n_completed_trials": 1,
+      "n_errored_trials": 0,
+      "n_retries": 0,
+      "report_sha256": "00784f031ca585a54ceba4b96657e84abd9497be1dfc7f08e97e3f59798fe802",
+      "skipped_os_check": true,
+      "optional_download_failed": true
+    },
+    {
+      "job": "nop-dual2",
+      "agent": "nop",
+      "mean": 0.0,
+      "n_completed_trials": 1,
+      "n_errored_trials": 0,
+      "n_retries": 0,
+      "report_sha256": "00784f031ca585a54ceba4b96657e84abd9497be1dfc7f08e97e3f59798fe802",
+      "skipped_os_check": true,
+      "optional_download_failed": true
+    },
+    {
+      "job": "oracle-dual1",
+      "agent": "oracle",
+      "mean": 1.0,
+      "n_completed_trials": 1,
+      "n_errored_trials": 0,
+      "n_retries": 0,
+      "report_sha256": "01b258f72c383a5a180feec8fc4de84ebebc6586f6c463963caff8f3811ac9b1",
+      "skipped_os_check": true,
+      "optional_download_failed": false
+    },
+    {
+      "job": "oracle-dual2",
+      "agent": "oracle",
+      "mean": 1.0,
+      "n_completed_trials": 1,
+      "n_errored_trials": 0,
+      "n_retries": 0,
+      "report_sha256": "01b258f72c383a5a180feec8fc4de84ebebc6586f6c463963caff8f3811ac9b1",
+      "skipped_os_check": true,
+      "optional_download_failed": false
+    }
+  ]
+}

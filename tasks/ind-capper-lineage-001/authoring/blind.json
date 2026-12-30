@@ -1,0 +1,120 @@
+{
+  "model": "Codex, GPT-6 family, inherited model and effort. No separate API or Astra run.",
+  "protocol": "Three fresh contexts. Only the English instruction and the two observations. Code enabled with Python 3.11, NumPy, SciPy, PyAV and Pillow. Bubblewrap unshare-all, one pinned CPU, 4 GiB RAM, no network, web_search=0. Up to 32 Python calls in about ten minutes per attempt, no evaluator feedback. Not the official leaderboard harness.",
+  "out_of": 36,
+  "instruction_sha256": "adc29a1e3246a298429f4adadb5c0513b37a82591d5ba6ec670b18c7334f71d0",
+  "inputs": {
+    "line.mp4": "9b04db5b12842b8be1130cf9714c01800334e7f641d022b5c99e45bf55ad09f6",
+    "meter.png": "bc07668ffe06e434d0dca814117beb7dd3b5f1ad10dbf5d06e74614476b8e288"
+  },
+  "trials": [
+    {
+      "trial": 1,
+      "python_calls": 28,
+      "method": "Static-region phase retrieval, block covariance whitening, double-flash matching pursuit and local optimization.",
+      "answer_sha256": "5dbbeffa60c329cd5c3684ee6c8eccfbdf2aed5ffd344b0641dfd2b94f821262",
+      "valid_format": true,
+      "correct_frames": 31,
+      "correct_assignments": 31,
+      "correct_geometry": 16,
+      "correct_records": 16,
+      "reward": 0,
+      "missed_labels_among_assigned_frames": [],
+      "exact_by_reference_tap": [
+        8,
+        0,
+        8
+      ]
+    },
+    {
+      "trial": 2,
+      "python_calls": 12,
+      "method": "Phase estimation from frame groups, whitening and sparse matching, followed by independent meter and visual checks.",
+      "answer_sha256": "9e611787e9dd1d9862445f275d03ac2d315944adde8b3517eb163170848eab1b",
+      "valid_format": true,
+      "correct_frames": 36,
+      "correct_assignments": 36,
+      "correct_geometry": 36,
+      "correct_records": 36,
+      "reward": 1,
+      "missed_labels_among_assigned_frames": [],
+      "exact_by_reference_tap": [
+        12,
+        12,
+        12
+      ]
+    },
+    {
+      "trial": 3,
+      "python_calls": 29,
+      "method": "Phase retrieval, covariance whitening, sparse pursuit and nonlinear refinement.",
+      "answer_sha256": "24fd7922faff666e51a4335bcb47fbf85a70290b8296d7b123d392ecf84c7711",
+      "valid_format": true,
+      "correct_frames": 33,
+      "correct_assignments": 33,
+      "correct_geometry": 29,
+      "correct_records": 29,
+      "reward": 0,
+      "missed_labels_among_assigned_frames": [],
+      "exact_by_reference_tap": [
+        9,
+        8,
+        12
+      ]
+    }
+  ],
+  "earlier_pilots": [
+    {
+      "variant": "Fixed offset per tap",
+      "records": [
+        36,
+        36,
+        36
+      ],
+      "rewards": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "variant": "Independent motion, separated tap origins",
+      "records": [
+        36,
+        36,
+        36
+      ],
+      "rewards": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "variant": "Shared origin, restricted field and 12-bit wrap",
+      "records": [
+        36,
+        36,
+        36
+      ],
+      "rewards": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "variant": "Shared origin, wide 11-bit field, single flash per trigger",
+      "records": [
+        17,
+        36,
+        36
+      ],
+      "rewards": [
+        0,
+        1,
+        1
+      ]
+    }
+  ]
+}

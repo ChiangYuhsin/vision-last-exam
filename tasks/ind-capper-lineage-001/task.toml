@@ -1,0 +1,39 @@
+schema_version = "1.4"
+artifacts = [{ source = "/workspace/answer.json", destination = "answer.json" }]
+
+[task]
+name = "vle/ind-capper-lineage-001"
+version = "0.1.0"
+description = "Recover the lost double-exposure log of a three-tap modulo camera and assign its flashes to bottles or empty strokes on a real capping line."
+keywords = ["vle", "industrial", "optical metrology", "stroboscopy", "phase retrieval"]
+
+[metadata]
+benchmark = "Vision's Last Exam (VLE)"
+domain = "D04 Industrial Engineering"
+capability = "III. Super-Decoding"
+modality = "silent_video"
+video_resolution = "400x288"
+video_fps = 25
+video_duration_sec = 20.48
+audio_removed = true
+face_policy = "strict_zero_face"
+source_platform = "Wikimedia Commons"
+source_id = "File:Capping machine in action.webm"
+source_license = "CC-BY-3.0"
+reward_rule = "Binary, exact recovery of all 36 start frame, dual displacement, tap and bottle assignments up to a permutation of the three taps."
+
+[agent]
+timeout_sec = 7200
+
+[environment]
+build_timeout_sec = 900
+cpus = 1
+memory_mb = 4096
+storage_mb = 8192
+workdir = "/workspace"
+network_mode = "public"
+
+[verifier]
+timeout_sec = 120
+environment_mode = "shared"
+user = "root"
