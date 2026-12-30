@@ -26,6 +26,8 @@ with tempfile.TemporaryDirectory() as w:
             path.symlink_to(root / "tests/gt.json")
         else:
             path.write_bytes(payload)
+        for name in ("reward.txt", "report.json"):
+            (d / name).unlink(missing_ok=True)
         subprocess.run(
             ["bash", str(root / "tests/test.sh")],
             env=dict(os.environ, VLE_WORKSPACE_DIR=w, VLE_LOG_DIR=w),
@@ -35,13 +37,18 @@ with tempfile.TemporaryDirectory() as w:
         assert (d / "reward.txt").read_text() == str(expected) + "\n"
         r = json.loads((d / "report.json").read_text())
         assert r["reward"] == expected
+        return r
 
     for lanes in itertools.permutations(truth):
         trial(dump(lanes), 1)
+    # A UnicodeDecodeError is a ValueError handled by grade().
+    malformed = trial(b"\xff", 0)
+    assert malformed["valid_format"] is False
+    assert malformed["continuous_score"] == 0.0
+
     bad = [
         None,
         b"",
-        b"\xff",
         b'{"taps":[],"taps":' + json.dumps(truth).encode() + b"}",
         b"[" * 5000 + b"]" * 5000,
         dump(truth) + b" " * 70000,
@@ -73,4 +80,4 @@ with tempfile.TemporaryDirectory() as w:
         bad.append(dump(q))
     for b in bad:
         trial(b, 0)
-    print("PASS 6 tap permutations and", len(bad), "negative cases")
+    print("PASS 6 tap permutations and", len(bad), "other negative cases and malformed UTF-8")
