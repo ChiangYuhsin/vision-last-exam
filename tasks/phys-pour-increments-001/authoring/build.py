@@ -11,6 +11,7 @@ import numpy as np
 from scipy import ndimage as nd
 from scipy.io.wavfile import write
 from optical import direct
+from provenance import verify
 from make_scene import encode
 
 BASE = Path(__file__).resolve().parent
@@ -49,6 +50,8 @@ def source(root, meta):
         assert frames[0].sample_rate == 48000
         audio = np.hstack([f.to_ndarray().mean(0) for f in frames])
         samples = np.rint((np.array(pts) - frames[0].time) * 48000).astype(int)
+    if len(pixels) != meta["frames"]:
+        raise ValueError("source frame count changed")
     return np.stack(pixels), audio, samples
 
 
@@ -85,6 +88,15 @@ def movie(path, seq):
 
 def build(root, out):
     root.mkdir(parents=True, exist_ok=True)
+    metadata = root / "localisation.csv"
+    if not metadata.is_file():
+        urllib.request.urlretrieve(
+            "https://huggingface.co/datasets/bpiyush/sound-of-water/resolve/"
+            + CONFIG["revision"]
+            + "/annotations/localisation.csv",
+            metadata,
+        )
+    verify(CONFIG, metadata)
     out.mkdir(parents=True, exist_ok=True)
     assets = out / "assets"
     assets.mkdir(exist_ok=True)

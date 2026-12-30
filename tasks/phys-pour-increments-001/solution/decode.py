@@ -8,7 +8,7 @@ import numpy as np
 from scipy.io.wavfile import read
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from ridge import ridge  # noqa: E402
+from tube import predict  # noqa: E402
 from unmix import recover  # noqa: E402
 from vision import estimate  # noqa: E402
 
@@ -19,16 +19,10 @@ def decode(root):
     heights = np.array([estimate(v) for v in frames.reshape(32, 43, 160, 64)])
     sr, refs = read(root / "reference.wav")
     assert sr == 48000
-    reference = np.array([ridge(v) for v in refs.reshape(20, -1)])
-    # Learn the inverse relation between cavity mode and free air column.
-    line = np.polyfit((500 / reference) ** 2, heights[:20], 1)
     sr, array = read(root / "array.wav")
     assert sr == 48000
-    probes = recover(array)
-    centers = np.array([ridge(x) for x in probes])
-    later = np.polyval(line, (500 / centers) ** 2)
-    volume = (heights[20:] - later) * np.pi * 3.25**2 / 10
-    return {f"q{i:02d}": round(float(v), 3) for i, v in enumerate(volume)}
+    volume = predict(heights, refs.reshape(20, -1), recover(array))
+    return {f"q{i:02d}": float(v) for i, v in enumerate(volume)}
 
 
 if __name__ == "__main__":

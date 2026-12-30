@@ -29,6 +29,14 @@ def main():
     }
     for name, digest in harbor["task_files_sha256"].items():
         assert sha(ROOT / name) == digest, name
+    for record in harbor["jobs"]:
+        is_oracle = record["agent"] == "oracle"
+        assert record["mean"] == int(is_oracle)
+        assert record["n_errored_trials"] == record["n_retries"] == 0
+        if is_oracle:
+            assert (
+                sha(ROOT / "authoring/tube_estimator.json") == record["report_sha256"]
+            )
     for name, trial in runs["trials"].items():
         pred = B / name / "answer.json"
         assert (sha(pred) if pred.is_file() else None) == trial["digest"]

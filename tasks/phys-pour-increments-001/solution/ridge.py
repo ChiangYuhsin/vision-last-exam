@@ -4,7 +4,7 @@ import numpy as np
 from scipy import ndimage, signal
 
 
-def fit(x, sr=48000, *, block=400, step=80):
+def fit(x, sr=48000, *, block=1200, step=80):
     """Return center Hz, slope in Hz/s, ridge score and competing-path margin.
 
     Input x is mono audio. The last two diagnostics are dimensionless.
@@ -41,9 +41,9 @@ def fit(x, sr=48000, *, block=400, step=80):
     # Average nearby solutions while suppressing distant competing modes.
     best = np.unravel_index(score.argmax(), score.shape)
     peak = score.max()
-    weights = np.exp((score - peak) * 25)
+    weights = np.exp((score - peak) * 16)
     p = weights.sum(axis=0)
-    p *= np.exp(-0.5 * ((center - center[best[1]]) / 45) ** 2)
+    p *= np.exp(-0.5 * ((center - center[best[1]]) / 65) ** 2)
     estimate = np.average(center, weights=p)
     rate = np.average(rates, weights=weights.sum(axis=1))
     slope = rate * (estimate / 550) ** (-0.5) * estimate**3

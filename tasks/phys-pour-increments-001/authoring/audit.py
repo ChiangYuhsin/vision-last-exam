@@ -62,7 +62,7 @@ def main(raw_dir=None):
     z = recover(array, diag)
     all_signals = np.vstack((cal, z))
 
-    def frequencies(block=400, step=80):
+    def frequencies(block=1200, step=80):
         return np.array([fit(x, block=block, step=step)[0] for x in all_signals])
 
     f = frequencies()
@@ -73,8 +73,8 @@ def main(raw_dir=None):
 
     preds = dict(
         original=solve(),
-        short_hann=solve(frequencies(280, 68)),
-        long_hann=solve(frequencies(580, 101)),
+        short_hann=solve(frequencies(960, 68)),
+        long_hann=solve(frequencies(1440, 101)),
         trim_video=solve(h=np.array([estimate(x[2:-2]) for x in v])),
     )
     groups = np.array(CONFIG["reference"])[:, 0]

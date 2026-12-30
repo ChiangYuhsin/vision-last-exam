@@ -1,254 +1,254 @@
 {
   "complete": {
-    "points": 12,
-    "reward": 1,
-    "mae_ml": 5.8235,
-    "max_error_ml": 11.899
+    "points": 11,
+    "reward": 0,
+    "mae_ml": 6.289000000000001,
+    "max_error_ml": 23.691
   },
   "packet_sizes_ridge": {
-    "points": 1,
+    "points": 0,
     "reward": 0,
-    "mae_ml": 99.05783333333335,
-    "max_error_ml": 184.835
+    "mae_ml": 138.77533333333335,
+    "max_error_ml": 178.928
   },
   "packet_sizes_nearest": {
-    "points": 1,
+    "points": 0,
     "reward": 0,
-    "mae_ml": 100.88000000000001,
-    "max_error_ml": 230.954
+    "mae_ml": 123.2805,
+    "max_error_ml": 158.422
   },
   "luminance_ridge": {
-    "points": 1,
+    "points": 0,
     "reward": 0,
-    "mae_ml": 104.08216666666668,
-    "max_error_ml": 193.57
+    "mae_ml": 315.1304999999999,
+    "max_error_ml": 360.736
   },
   "luminance_nearest": {
     "points": 0,
     "reward": 0,
-    "mae_ml": 111.66449999999999,
-    "max_error_ml": 204.211
+    "mae_ml": 145.35091666666668,
+    "max_error_ml": 184.65
   },
   "histogram_ridge": {
     "points": 0,
     "reward": 0,
-    "mae_ml": 97.04658333333333,
-    "max_error_ml": 178.158
+    "mae_ml": 148.60066666666668,
+    "max_error_ml": 184.65
   },
   "histogram_nearest": {
     "points": 0,
     "reward": 0,
-    "mae_ml": 95.90266666666666,
-    "max_error_ml": 182.262
+    "mae_ml": 139.2265,
+    "max_error_ml": 181.743
   },
   "center_histogram_ridge": {
     "points": 0,
     "reward": 0,
-    "mae_ml": 104.149,
-    "max_error_ml": 215.45
+    "mae_ml": 144.98783333333333,
+    "max_error_ml": 184.65
   },
   "center_histogram_nearest": {
     "points": 0,
     "reward": 0,
-    "mae_ml": 95.90250000000002,
-    "max_error_ml": 204.211
+    "mae_ml": 139.2265,
+    "max_error_ml": 181.743
   },
   "shuffle_frames_0": {
-    "points": 7,
+    "points": 6,
     "reward": 0,
-    "mae_ml": 21.148,
-    "max_error_ml": 51.76
+    "mae_ml": 17.087416666666666,
+    "max_error_ml": 42.21
   },
   "shuffle_rows_0": {
-    "points": 2,
+    "points": 1,
     "reward": 0,
-    "mae_ml": 103.32508333333332,
-    "max_error_ml": 235.355
+    "mae_ml": 100.31791666666669,
+    "max_error_ml": 184.65
   },
   "shuffle_sources_0": {
-    "points": 5,
+    "points": 2,
     "reward": 0,
-    "mae_ml": 54.13375,
-    "max_error_ml": 173.799
+    "mae_ml": 36.659083333333335,
+    "max_error_ml": 112.812
   },
   "shuffle_frames_1": {
-    "points": 7,
+    "points": 10,
     "reward": 0,
-    "mae_ml": 21.035499999999995,
-    "max_error_ml": 51.76
+    "mae_ml": 10.285250000000001,
+    "max_error_ml": 24.208
   },
   "shuffle_rows_1": {
-    "points": 3,
+    "points": 0,
     "reward": 0,
-    "mae_ml": 97.10808333333334,
-    "max_error_ml": 251.86
+    "mae_ml": 98.5225,
+    "max_error_ml": 174.51
   },
   "shuffle_sources_1": {
     "points": 4,
     "reward": 0,
-    "mae_ml": 85.85708333333332,
-    "max_error_ml": 180.243
+    "mae_ml": 36.8835,
+    "max_error_ml": 79.722
   },
   "shuffle_frames_2": {
-    "points": 6,
+    "points": 8,
     "reward": 0,
-    "mae_ml": 22.138166666666667,
-    "max_error_ml": 44.536
+    "mae_ml": 16.7945,
+    "max_error_ml": 45.289
   },
   "shuffle_rows_2": {
-    "points": 1,
+    "points": 2,
     "reward": 0,
-    "mae_ml": 72.622,
-    "max_error_ml": 168.52
+    "mae_ml": 93.00374999999998,
+    "max_error_ml": 165.346
   },
   "shuffle_sources_2": {
     "points": 5,
     "reward": 0,
-    "mae_ml": 55.91025,
-    "max_error_ml": 186.504
+    "mae_ml": 34.55049999999999,
+    "max_error_ml": 105.036
   },
   "shuffle_frames_3": {
-    "points": 6,
+    "points": 8,
     "reward": 0,
-    "mae_ml": 19.92591666666667,
-    "max_error_ml": 44.536
+    "mae_ml": 15.140500000000001,
+    "max_error_ml": 35.055
   },
   "shuffle_rows_3": {
-    "points": 0,
+    "points": 3,
     "reward": 0,
-    "mae_ml": 99.90474999999999,
-    "max_error_ml": 264.02
+    "mae_ml": 72.69883333333334,
+    "max_error_ml": 181.03
   },
   "shuffle_sources_3": {
-    "points": 6,
+    "points": 4,
     "reward": 0,
-    "mae_ml": 57.7355,
-    "max_error_ml": 180.243
+    "mae_ml": 36.36391666666667,
+    "max_error_ml": 75.336
   },
   "shuffle_frames_4": {
-    "points": 6,
+    "points": 8,
     "reward": 0,
-    "mae_ml": 24.073833333333337,
-    "max_error_ml": 49.952
+    "mae_ml": 13.530999999999999,
+    "max_error_ml": 27.047
   },
   "shuffle_rows_4": {
-    "points": 1,
+    "points": 2,
     "reward": 0,
-    "mae_ml": 105.7555,
-    "max_error_ml": 264.02
+    "mae_ml": 90.34116666666667,
+    "max_error_ml": 170.72
   },
   "shuffle_sources_4": {
     "points": 4,
     "reward": 0,
-    "mae_ml": 64.48191666666668,
-    "max_error_ml": 173.998
+    "mae_ml": 27.772583333333333,
+    "max_error_ml": 79.722
   },
   "shuffle_frames_5": {
-    "points": 7,
+    "points": 9,
     "reward": 0,
-    "mae_ml": 20.423583333333333,
-    "max_error_ml": 46.633
+    "mae_ml": 15.892999999999999,
+    "max_error_ml": 32.646
   },
   "shuffle_rows_5": {
     "points": 1,
     "reward": 0,
-    "mae_ml": 99.575,
-    "max_error_ml": 209.23
+    "mae_ml": 105.62116666666667,
+    "max_error_ml": 181.03
   },
   "shuffle_sources_5": {
-    "points": 6,
+    "points": 3,
     "reward": 0,
-    "mae_ml": 54.21924999999999,
-    "max_error_ml": 149.648
+    "mae_ml": 41.824749999999995,
+    "max_error_ml": 112.812
   },
   "shuffle_frames_6": {
-    "points": 7,
+    "points": 8,
     "reward": 0,
-    "mae_ml": 19.896333333333335,
-    "max_error_ml": 44.536
+    "mae_ml": 16.911916666666666,
+    "max_error_ml": 40.458
   },
   "shuffle_rows_6": {
-    "points": 2,
+    "points": 1,
     "reward": 0,
-    "mae_ml": 74.60891666666667,
-    "max_error_ml": 222.72
+    "mae_ml": 110.76783333333334,
+    "max_error_ml": 173.108
   },
   "shuffle_sources_6": {
-    "points": 6,
+    "points": 3,
     "reward": 0,
-    "mae_ml": 56.973916666666675,
-    "max_error_ml": 179.12
+    "mae_ml": 39.67275,
+    "max_error_ml": 85.196
   },
   "shuffle_frames_7": {
     "points": 8,
     "reward": 0,
-    "mae_ml": 19.048916666666667,
-    "max_error_ml": 44.536
+    "mae_ml": 15.091833333333334,
+    "max_error_ml": 44.925
   },
   "shuffle_rows_7": {
-    "points": 2,
+    "points": 3,
     "reward": 0,
-    "mae_ml": 99.99641666666668,
-    "max_error_ml": 227.636
+    "mae_ml": 89.49150000000002,
+    "max_error_ml": 181.03
   },
   "shuffle_sources_7": {
-    "points": 6,
+    "points": 4,
     "reward": 0,
-    "mae_ml": 45.28716666666667,
-    "max_error_ml": 141.404
+    "mae_ml": 36.58741666666666,
+    "max_error_ml": 85.196
   },
   "center_nearest_calibration": {
     "points": 1,
     "reward": 0,
-    "mae_ml": 92.27416666666666,
-    "max_error_ml": 182.77
+    "mae_ml": 89.67183333333334,
+    "max_error_ml": 170.72
   },
   "assume_ordered_endpoints": {
-    "points": 5,
+    "points": 6,
     "reward": 0,
-    "mae_ml": 68.80125,
-    "max_error_ml": 178.409
+    "mae_ml": 24.547166666666666,
+    "max_error_ml": 46.927
   },
   "registered_delay_sum": {
-    "points": 12,
-    "reward": 1,
-    "mae_ml": 6.249833333333334,
-    "max_error_ml": 12.888
+    "points": 9,
+    "reward": 0,
+    "mae_ml": 10.707166666666666,
+    "max_error_ml": 37.63
   },
   "ignore_clock_skew": {
-    "points": 3,
+    "points": 4,
     "reward": 0,
-    "mae_ml": 102.71449999999999,
-    "max_error_ml": 177.824
+    "mae_ml": 57.11975000000001,
+    "max_error_ml": 125.383
   },
   "one_welch_peak": {
-    "points": 7,
+    "points": 9,
     "reward": 0,
-    "mae_ml": 16.498083333333334,
-    "max_error_ml": 34.09
+    "mae_ml": 15.6565,
+    "max_error_ml": 40.36
   },
   "first_frame_edge": {
     "points": 0,
     "reward": 0,
-    "mae_ml": 105.29924999999999,
-    "max_error_ml": 264.02
+    "mae_ml": 112.16466666666666,
+    "max_error_ml": 170.72
   },
   "untracked_optical_onset": {
-    "points": 7,
+    "points": 1,
     "reward": 0,
-    "mae_ml": 48.440583333333336,
-    "max_error_ml": 222.72
+    "mae_ml": 57.14691666666667,
+    "max_error_ml": 184.65
   },
   "replace_initial_with_calibration_mean": {
     "points": 0,
     "reward": 0,
-    "mae_ml": 107.30924999999998,
-    "max_error_ml": 186.41
+    "mae_ml": 82.86125,
+    "max_error_ml": 147.92
   },
   "replace_final_with_calibration_mean": {
     "points": 0,
     "reward": 0,
-    "mae_ml": 71.69775,
-    "max_error_ml": 108.348
+    "mae_ml": 71.41933333333333,
+    "max_error_ml": 116.204
   }
 }
