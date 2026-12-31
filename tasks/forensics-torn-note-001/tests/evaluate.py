@@ -9,17 +9,9 @@ import unicodedata
 
 
 def normalize(value):
-    compact = "".join(unicodedata.normalize("NFKC", value).casefold().split())
+    folded = unicodedata.normalize("NFKC", value).casefold()
     return "".join(
-        c
-        for i, c in enumerate(compact)
-        if not unicodedata.category(c).startswith("P")
-        or (
-            c == "."
-            and 0 < i < len(compact) - 1
-            and compact[i - 1].isdigit()
-            and compact[i + 1].isdigit()
-        )
+        c for c in folded if not c.isspace() and not unicodedata.category(c).startswith("P")
     )
 
 

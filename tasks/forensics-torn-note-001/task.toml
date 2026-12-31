@@ -19,7 +19,7 @@ face_policy = "strict_zero_face"
 audio_removed = true
 image_count = 1
 image_resolution = "1279x1706"
-reward_rule = "binary pass/fail {0, 1}: exact normalized transcription including decimal points between digits"
+reward_rule = "binary pass/fail {0, 1}: exact whole line after NFKC and case folding, ignoring whitespace and Unicode punctuation"
 
 [agent]
 timeout_sec = 7200
