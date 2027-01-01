@@ -5,22 +5,19 @@ from itertools import combinations
 
 
 def gap(D, spatial, L, H, ids, maps, shutters, d):
-    # Equal quantized images imply at most one count of difference
-    # per pixel. Bound the repeat-by-mode difference before mixing.
+    # Any rival fitting at least as well in raw L2 is at most twice
+    # the observed residual from this prediction, by the triangle inequality.
     y = maps.ravel().astype(float)
     matrix = d.transport(shutters, spatial)
     gram = matrix.T @ matrix
     ev = np.linalg.eigvalsh(gram)
     sigma = np.sqrt(ev[0])
     assert sigma > 0
-    radius = np.sqrt(y.size) / d.COUNTS / sigma
     drives = D[:, ids].reshape(144, 12, 2).sum(2).T
     field = H @ drives
     power = abs(field) ** 2 * (L / 1.0e8)
     counts = d.integrate(field, spatial, L, shutters)
-    # Reordering the modal basis perturbs the last decimals of a
-    # 32-bit reading. Audit the native integration order separately.
-    assert abs(counts - y).max() < 0.501
+    radius = 2 * np.linalg.norm(counts - y) / d.COUNTS / sigma
     # For fixed drives also cover every possible alternative row of
     # switches, quotienting out reversal of the entire row.
     A = 1.0 - 2.0 * (np.arange(2048)[:, None] >> np.arange(11, -1, -1) & 1)
@@ -84,7 +81,6 @@ def gap(D, spatial, L, H, ids, maps, shutters, d):
         shifted_changed=int((np.rint(shift) != y).sum()),
         global_tick_ratio=float(global_ratio),
         max_error=float(abs(counts - y).max()),
-        independent_rounding_disagreements=int((np.rint(counts) != y).sum()),
         pixels=y.size,
         modal_radius=float(radius),
     )

@@ -4,7 +4,7 @@ artifacts = [{ source = "/workspace/answer.json", destination = "answer.json" }]
 [task]
 name = "vle/music-piano-ringdown-001"
 version = "0.2.0"
-description = "Recover piano strike identities and trigger times from drifting calibration fringes and optically integrated ringdowns with unlogged driver polarities."
+description = "Recover piano strike identities and trigger times from drifting calibration fringes and optically integrated ringdowns with photon counting noise and subpixel gate misalignment."
 keywords = ["vle", "acoustics", "interferometry", "piano", "phase-retrieval"]
 
 [metadata]

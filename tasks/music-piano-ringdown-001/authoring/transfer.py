@@ -7,6 +7,7 @@ from unittest.mock import patch
 import numpy as np
 from scipy.io import wavfile
 import experiment as exp
+import detector
 from loading import loads
 
 root = Path(__file__).resolve().parents[1]
@@ -36,6 +37,11 @@ def run():
     assert rate == 8000
     pcm = pcm.reshape(32, 1600)
     shutters = exp.gates(rng)
+    rng_opt = np.random.default_rng([seed, 9])
+    camera = np.random.default_rng([seed, 8])
+    counter = np.random.default_rng([seed, 10])
+    shutters = detector.transmit(shutters, detector.offsets(rng_opt))
+    flat = detector.flat(shutters)
     tiles = []
     movies = []
     with patch.object(exp, "polarities", return_value=H):
@@ -43,18 +49,30 @@ def run():
             truth, rigs, loads(), exp.schedule(), strict=True
         ):
             u, y = exp.evolve(pcm, dict(sites=sites, speed=rig[0]), load, clock, rng)
-            tiles.append(exp.sensor(y, shutters))
-            movies.append(np.stack(list(exp.observe(u, rng))))
-    observed = [d.calibrate(m)[:3] for m in movies]
+            tiles.append(detector.sensor(y, shutters, counter))
+            movies.append(np.stack(list(exp.observe(u, rng, camera))))
+    observed = []
+    for i, m in enumerate(movies):
+        fit = d.calibrate(m)
+        observed.append(fit[:3])
+        print(
+            i + 1,
+            fit[0],
+            len(fit[3]),
+            fit[4],
+            all(np.array_equal(u, v) for u, v in zip(rigs[i], observed[-1])),
+            file=sys.stderr,
+            flush=True,
+        )
 
-    gate = d.recover_shutters(shutters.sum(0))
+    gate = d.recover_shutters(flat)
     order = (gate.reshape(16, -1) @ shutters.reshape(16, -1).T).argmax(1)
-    assert np.array_equal(gate, shutters[order])
+    assert np.max(abs(gate - shutters[order])) < 1e-5
 
     def evaluate(cal):
         info = {}
         pred = d.infer(
-            (shutters.sum(0), np.stack(tiles)),
+            (flat, np.stack(tiles)),
             cal,
             pcm.astype(float) / 32768,
             stats=info,

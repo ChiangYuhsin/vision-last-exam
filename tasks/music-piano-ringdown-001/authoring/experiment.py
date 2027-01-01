@@ -4,6 +4,7 @@ from pathlib import Path
 import json
 import numpy as np
 from streams import stream
+import detector
 from scipy.io import wavfile
 import av
 from plan import plan
@@ -16,20 +17,12 @@ N = 192
 GAIN = 770.0
 FS = 8000
 SIDE = 83
-COUNTS = 2**24
 
 
 def gates(gen):
     mask = gen.integers(0, 2, (SIDE, SIDE))
     rows = gen.choice(SIDE**2, 16, replace=False)
     return np.stack([np.roll(mask, divmod(int(i), SIDE), (0, 1)) for i in rows])
-
-
-def sensor(energy, shutters):
-    # Energy is twice the phase-averaged squared velocity.
-    counts = np.rint(COUNTS * np.sum(energy * shutters, axis=0) / 1.0e8)
-    assert counts.min() >= 0 and counts.max() < 2**32
-    return counts.astype(np.uint32)
 
 
 def schedule():
@@ -96,19 +89,22 @@ def evolve(pcm, run, load, clocks, excitation):
     return basis @ np.array(frames).transpose(0, 2, 1) @ basis.T, energy
 
 
-def observe(u, gen):
+def observe(u, gen, shot):
     phi = gen.uniform(-np.pi, np.pi, (N, N))
     visibility = gen.uniform(78, 116, (N, N))
     which = gen.integers(4, size=(N, N))
     iy, ix = np.indices((N, N))
+    x, y = (ix + 0.5) / N - 0.5, (iy + 0.5) / N - 0.5
     for stack in u.reshape(-1, 4, N, N):
-        k, ky = gen.integers(-21, 22, (2, 4))
+        k, ky = gen.uniform(-21, 21, (2, 4))
+        focus = gen.uniform(-3, 3, 4)
         a = gen.uniform(-np.pi, np.pi, 4)
-        ref = a[which] + (k[which] * (ix + 0.5) + ky[which] * (iy + 0.5)) * (
-            2 * np.pi / N
+        ref = a[which] + 2 * np.pi * (
+            k[which] * x + ky[which] * y + focus[which] * (x * x + y * y)
         )
         offset = stack[which, iy, ix] + ref
-        yield np.rint(128 + visibility * np.cos(phi + offset)).astype("u1")
+        mean = 128 + visibility * np.cos(phi + offset)
+        yield np.rint(shot.poisson(512 * mean) / 512).clip(0, 255).astype("u1")
 
 
 def generate(pcm, out):
@@ -120,9 +116,12 @@ def generate(pcm, out):
         json.dumps(dict(runs=[r["sites"] for r in runs]), indent=1) + "\n"
     )
     gen = stream(5)
+    shot = stream(8)
     excitation = stream(6)
     shutters = gates(stream(7))
-    scans = [shutters.sum(0)]
+    transmissions = detector.transmit(shutters, detector.offsets(stream(9)))
+    counter = stream(10)
+    scans = [detector.flat(transmissions)]
     video = out / "decay.avi"
     with av.open(str(video), "w", format="avi") as f:
         st = f.add_stream("ffv1", rate=240)
@@ -132,9 +131,9 @@ def generate(pcm, out):
         assert loading == json.loads((HERE / "loads.json").read_text())
         for run, load, times in zip(runs, loading, schedule()):
             u, counts = evolve(pcm, run, load, times, excitation)
-            p = sensor(counts, shutters)
+            p = detector.sensor(counts, transmissions, counter)
             scans.extend([p & 65535, p >> 16])
-            for a in observe(u, gen):
+            for a in observe(u, gen, shot):
                 for packet in st.encode(av.VideoFrame.from_ndarray(a, format="gray")):
                     f.mux(packet)
         for packet in st.encode():

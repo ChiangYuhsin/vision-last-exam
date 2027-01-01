@@ -7,6 +7,7 @@ import numpy as np
 from separation import gap
 from unittest.mock import patch
 import experiment
+import detector
 import canonical
 from experiment import schedule, polarities, gates, stream
 
@@ -14,6 +15,7 @@ here = Path(__file__).resolve().parent
 root = here.parent
 sys.path.insert(0, str(root / "solution"))
 import decode as d  # noqa: E402
+import register  # noqa: E402
 
 
 def indices(run):
@@ -29,19 +31,25 @@ def reference(gen):
     gen.uniform(78, 116, shape)
     which = gen.integers(4, size=shape)
     iy, ix = np.indices(shape)
+    x, y = (ix + 0.5) / d.N - 0.5, (iy + 0.5) / d.N - 0.5
     carrier = []
+    trajectory = []
     for _ in d.T:
-        k, ky = gen.integers(-21, 22, (2, 4))
+        k, ky = gen.uniform(-21, 21, (2, 4))
+        focus = gen.uniform(-3, 3, 4)
         a = gen.uniform(-np.pi, np.pi, 4)
+        trajectory.append(np.stack((k, ky, focus)))
         carrier.append(
             a[which]
-            + 2 * np.pi / d.N * (k[which] * (ix + 0.5) + ky[which] * (iy + 0.5))
+            + 2
+            * np.pi
+            * (k[which] * x + ky[which] * y + focus[which] * (x * x + y * y))
         )
-    return which, np.stack(carrier)
+    return which, np.stack(carrier), np.stack(trajectory)
 
 
-def holdout(img, clock, b, c, m, k, gen):
-    which, carrier = reference(gen)
+def holdout(img, clock, b, c, m, k, gen, fitted):
+    which, carrier, trajectory = reference(gen)
     L, W, inverse = d.eig(c, m, k)
     n = b.shape[1]
     times = d.T + clock * 1.0e-5
@@ -79,7 +87,21 @@ def holdout(img, clock, b, c, m, k, gen):
     _, tap, sign, alpha, beta = min(candidates, key=lambda t: t[0])
     angle = carrier[:28] + sign * u[:28, 3 + which - tap, y, x]
     pred = alpha * np.cos(angle) + beta * np.sin(angle)
-    return float(np.sqrt(np.mean((pred - phase[:28]) ** 2))), tap
+    terms = np.linalg.lstsq(d.B0.reshape(4, -1).T, fitted.reshape(n, -1).T, rcond=None)[
+        0
+    ][1:].T / (2 * np.pi)
+    terms = (terms - terms[-1]) * sign
+    truth = trajectory[-n:, :, tap] - trajectory[-1, :, tap]
+    # Even an oracle choice of integer tilt leaves fractional error.
+    return dict(
+        held_out_rmse=float(np.sqrt(np.mean((pred - phase[:28]) ** 2))),
+        selected_tap=tap,
+        tilt_rmse=float(np.mean((terms[:-1, :2] - truth[:-1, :2]) ** 2) ** 0.5),
+        curvature_rmse=float(np.mean((terms[:-1, 2] - truth[:-1, 2]) ** 2) ** 0.5),
+        integer_floor=float(
+            np.mean((np.rint(truth[:-1, :2]) - truth[:-1, :2]) ** 2) ** 0.5
+        ),
+    )
 
 
 def audit():
@@ -99,8 +121,19 @@ def audit():
     # An independent global sign per exposure cancels from power.
     shutters = d.recover_shutters(captures[0])
     logged = gates(stream(7))
+    raw, xy = register.estimate(captures[0])
+    offset = detector.offsets(stream(9))
+    order = (raw.reshape(16, -1) @ logged.reshape(16, -1).T).argmax(1)
+    assert np.array_equal(raw, logged[order])
+    assert np.array_equal(detector.flat(shutters), captures[0])
+    info.update(
+        fitted_offsets=xy.tolist(),
+        registration_error=float(np.max(np.abs(np.subtract(xy, offset[order])))),
+        flat_pixels=captures[0].size,
+    )
+    logged = detector.transmit(logged, offset)
     order = (shutters.reshape(16, -1) @ logged.reshape(16, -1).T).argmax(1)
-    assert np.array_equal(shutters, logged[order]) and len(set(order)) == 16
+    assert np.max(abs(shutters - logged[order])) < 1e-5 and len(set(order)) == 16
     info.update(aperture_matches=16, permutation=order.tolist())
     signs = polarities()[order]
     assert np.all(abs((H * signs).sum(1)) == 12)
@@ -116,7 +149,7 @@ def audit():
     for img, maps, guess, fit, row, drive in zip(
         imgs, captures[1], estimates, fits, summaries, info.pop("trials"), strict=True
     ):
-        c, m, k, delay, err, b = fit
+        c, m, k, delay, sensor_error, b = fit
         row.update(drive)
         # Reintegrate kicks in the original order, using the decoded
         # shutters, signs, installation and commands. No log enters here.
@@ -128,15 +161,17 @@ def audit():
                 [0],
                 np.random.default_rng(1),
             )
-        replay = experiment.sensor(image, shutters)
-        assert np.array_equal(replay, maps)
-        row.update(replayed_pixels=maps.size)
+        replay = (image * shutters).sum(0).ravel() * d.COUNTS / 1e8
         projected = canonical.image(guess, (c, m, k), bank, H, shutters)
-        assert np.array_equal(np.rint(projected), maps.ravel())
+        err = np.abs(replay - projected)
+        normalized = (replay - maps.ravel()) / np.sqrt(replay / 64 + 1 / 12)
         row.update(
-            exponential_pixels=maps.size,
-            exponential_max_error=float(np.max(abs(projected - maps.ravel()))),
+            replayed_pixels=maps.size,
+            integrator_max_delta=float(err.max()),
+            standardized_rms=float(np.mean(normalized**2) ** 0.5),
+            standardized_bias=float(normalized.mean()),
         )
+        assert err.max() < 0.01 and 0.90 < row["standardized_rms"] < 1.10
         ids = indices(guess)
         D, B, L = d.power_dictionary(c, m, k, bank)
         row.update(gap(D, B, L, H, ids, maps, shutters, d))
@@ -145,13 +180,11 @@ def audit():
         )
         clock = schedule()[len(results)]
         assert row.pop("timing") == clock[-len(delay) :].tolist()
-        held_out, tap = holdout(img, clock, b, c, m, k, gen)
+        row.update(holdout(img, clock, b, c, m, k, gen, row.pop("carrier")))
         row.update(
             timing_count=len(delay),
             prefit_correct=len(set(row.pop("prefit")) & set(ids)),
-            held_out_rmse=held_out,
-            selected_tap=tap,
-            sensor_rmse=float(err * 100),
+            sensor_rmse=float(sensor_error * 100),
             mass=m.tolist(),
             spring=k.tolist(),
             answer=guess,

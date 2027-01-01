@@ -39,6 +39,7 @@ def test():
         records.append(
             dict(
                 correct=fit(rig, aperture),
+                rounded_gates=fit(rig, np.rint(aperture)),
                 offset_one_gate=fit(rig, shifted),
                 speed_off_by_one=fit((near, *rig[1:]), aperture),
                 uniform=fit((rig[0], avg, avg), aperture),

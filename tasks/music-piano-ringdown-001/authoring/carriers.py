@@ -1,60 +1,60 @@
-"""Check carrier tracking against the beam logs after extracting the estimates."""
+"""Counterfactual photometry. Grant all alignment and true mechanical motion."""
 
 import json
 from pathlib import Path
-import sys
 import numpy as np
-from streams import stream
-
-root = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(root / "solution"))
-import decode as d  # noqa: E402
+from audit import reference, d
+from experiment import evolve, schedule, plan, loads, stream
 
 
-def trial(image, gen):
-    y = (image[-20:].astype(float) - 128) / 100.0
-    c = d.carrier(y)
-    recovered = np.rint(
-        np.stack([c[:, 0, 1] - c[:, 0, 0], c[:, 1, 0] - c[:, 0, 0]], axis=1)
-        * d.N
-        / (2 * np.pi)
-    ).astype(int)
-    p = np.fft.fft2(y * y[-1])
-    s = abs(p)
-    s[:, d.N // 2 :] = 0
-    s[:, 0, d.N // 2 :] = 0
-    peak = np.column_stack(
-        np.unravel_index(np.argmax(s.reshape(20, -1), axis=1), (d.N, d.N))
-    )[:, ::-1]
-    peak = (peak + d.N // 2) % d.N - d.N // 2
-    shape = (d.N, d.N)
-    gen.uniform(-np.pi, np.pi, shape)
-    gen.uniform(78, 116, shape)
-    counts = np.bincount(gen.integers(4, size=shape).ravel())
-    settings = []
-    for _ in d.T:
-        settings.append(gen.integers(-21, 22, (2, 4)))
-        gen.uniform(-np.pi, np.pi, 4)
-    ref = np.stack(settings[-20:])
-    ref = ref - ref[-1]
+def rms(angle, centered):
+    # Fit a separate static sine and cosine coefficient per pixel using
+    # just the last 20 frames, then predict the first 28.
+    c, s = np.cos(angle), np.sin(angle)
+    a, b, y = c[-20:], s[-20:], centered[-20:]
+    cc, ss, cs = (a * a).sum(0), (b * b).sum(0), (a * b).sum(0)
+    cy, sy = (a * y).sum(0), (b * y).sum(0)
+    den = cc * ss - cs * cs
+    alpha = (ss * cy - cs * sy) / den
+    beta = (cc * sy - cs * cy) / den
+    diff = centered[:28] - alpha * c[:28] - beta * s[:28]
+    return float(np.mean(diff**2) ** 0.5)
 
-    def hits(x):
-        return (x[:-1, :, None] == ref[:-1]).all(axis=1)
 
-    rows = hits(peak) | hits(-peak)
-    signed = np.stack([hits(recovered), hits(-recovered)])
-    best = signed.sum(1)
-    assert best.max() == 19
-    return dict(
-        pixel_counts=counts.tolist(),
-        peak_hits_per_tap=rows.sum(0).tolist(),
-        peak_best=int(rows.sum(0).max()),
-        tracked=int(best.max()),
-        selected_tap=int(best.argmax() % 4),
-    )
+def measure():
+    assets = Path(__file__).resolve().parents[1] / "environment/assets"
+    movies, bank = d.read(assets)
+    pcm = np.rint(bank * 32768).astype(np.int16)
+    gen = stream(5)
+    excite = stream(6)
+    rows = []
+    y, x = np.indices((d.N, d.N))
+    for img, run, load, clock in zip(movies, plan(), loads(), schedule(), strict=True):
+        phase = img.astype(float) - 128
+        tap, ref, coeff = reference(gen)
+        u, _ = evolve(pcm, run, load, clock, excite)
+        motion = u.reshape(48, 4, d.N, d.N)[:, tap, y, x]
+        exact = ref + motion
+
+        def remove(err):
+            return sum(
+                2 * np.pi * val[:, tap] * field
+                for val, field in zip(err.transpose(1, 0, 2), d.F0, strict=True)
+            )
+
+        flat = coeff.copy()
+        flat[:, 2] = 0
+        rows.append(
+            dict(
+                full=rms(exact, phase),
+                frozen_motion=rms(ref, phase),
+                plane=rms(exact - remove(coeff - flat), phase),
+                integer_tilts=rms(exact - remove(flat - np.rint(flat)), phase),
+                order_shift=rms(ref + np.roll(motion, 1, axis=0), phase),
+            )
+        )
+    return rows
 
 
 if __name__ == "__main__":
-    imgs, _ = d.read(root / "environment/assets")
-    gen = stream(5)
-    print(json.dumps([trial(i, gen) for i in imgs], indent=2))
+    print(json.dumps(measure(), indent=2))

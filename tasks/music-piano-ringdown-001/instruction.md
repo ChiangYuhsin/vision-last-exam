@@ -38,7 +38,8 @@ to zero. There is no additional gain or response.
 /workspace/decay.avi is a separate calibration of each installation
 in trial order. It contains no piano excitation. Each 48-frame
 block shows free decay from an unknown initial state. Each frame
-covers the whole membrane at pixel centers. A pixel uses one of four shutter taps throughout
+covers the whole membrane at pixel centers. A pixel uses one of
+four shutter taps throughout
 the block, chosen independently and uniformly per pixel.
 First-tap firings are spaced nominally 1/240 second apart. Each
 except the last has independent timing error uniform on integers
@@ -46,18 +47,21 @@ except the last has independent timing error uniform on integers
 The other three taps fire 0.875, 1.750 and 2.625 ms after the actual
 first tap respectively. Exposures are instantaneous.
 
-The reference beam changes direction and optical path for every
-frame. Its phase in radians at fractional coordinates x, y is
-a + 2 pi (k x + l y). The integers k and l are independent uniform
-draws from -21 through 21. The angle a is uniform over a cycle.
-All three settings are independent across taps and frames.
-The settings and tap assignments were not logged.
+The reference beam changes direction, wavefront curvature and path
+length at each firing. In fractional coordinates centered on the
+membrane (u = x - 0.5, v = y - 0.5), its phase in radians is
+a + 2 pi (k u + l v + b (u^2 + v^2)). The real values k and l are
+uniform on [-21,21], b is uniform on [-3,3] and a is uniform over
+one cycle. These draws are independent across parameters, taps and
+frames. Neither the beam settings nor the tap assignments were logged.
 
-Intensity is 128 plus fringe amplitude times the cosine of the sum
-of reference phase, static phase and displacement, rounded to the
-nearest integer.
-Per-pixel static phases and amplitudes are independent uniform draws
-over a full cycle and from 78 to 116 respectively, fixed per block.
+The expected intensity is 128 plus fringe amplitude times the cosine
+of the sum of reference phase, static phase and displacement. Per-pixel
+static phases and amplitudes are independent uniform draws over a full
+cycle and from 78 to 116 respectively, fixed per block. Each pixel
+records an independent Poisson count with mean 512 times its expected
+intensity, divided by 512, rounded to the nearest integer and clipped
+to [0,255].
 
 /workspace/power.png stores 25 square 83 by 83 tiles stacked
 vertically without gaps in 16-bit grayscale. Tile 0 is a flat-field
@@ -79,18 +83,23 @@ second. It averages over independent uniform phases of all loaded
 modes at that instant, keeping their current decay envelopes fixed
 and including the decay contribution to velocity.
 
-The images are accumulated through a moving binary aperture.
-The aperture comprises a periodic 83 by 83 array of independently
-open or closed cells with equal probabilities, one cell per pixel.
-Between repeats the aperture translates. The 16 distinct integer
-translations modulo 83 were chosen uniformly without replacement.
-The same array and translation sequence apply across all trials.
-Both are unknown.
+The images accumulate through a moving binary aperture. Its periodic
+83 by 83 square cells are independently open or closed with equal
+probabilities. Each cell has the size of one square detector pixel.
+The aperture translates by 16 distinct integer offsets modulo 83,
+drawn uniformly without replacement. Each position also has its own
+horizontal and vertical positioning errors. These 32 values are
+independent uniform draws from -0.20 to 0.20 pixel pitches, positive
+right and down. The array and all offsets, including the positioning
+errors, are unknown and repeat identically across trials.
 
-At each pixel the flat field counts how many repeats are open.
-For each trial sum the squared velocity readings over just those
-open repeats at that pixel. Multiply the sum by 16777216 / 50000000
-and round once to the nearest integer to get the integrated image.
+A pixel transmits the fraction of its area that is open, applying that
+fraction to its center reading. The flat field stores 4095 times the
+sum of those fractions over the 16 repeats, rounded without noise.
+For a trial, sum the transmitted readings at each pixel and multiply
+by 16777216 / 50000000. Each stored pixel is an independent Poisson
+count with mean 64 times this result, divided by 64 and rounded.
+All rounding is to the nearest integer with ties to even.
 
 Write /workspace/answer.json as one regular UTF-8 file without BOM,
 at most 65536 bytes. Its only key "runs" must contain a list of twelve

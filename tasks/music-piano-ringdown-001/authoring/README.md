@@ -13,11 +13,12 @@ No MIB files, code or labels are used.
 
 ## Sources and experimental design
 
-The measurements are a controlled physical simulation. Only the piano
-samples are real recordings. The experiment isolates information loss
-from phase averaging, optical multiplexing and quantization. It assumes
-instantaneous exposure, linear mechanics, exact detector gain and a finite set of modes. It does
-not measure the performance of an actual vibrometer.
+Only the piano strikes are recordings. This is a controlled simulation
+of an optical sensor, with sampled interference, subpixel area integration
+and independent counting noise. It assumes instantaneous shutter taps,
+linear mechanics, exact mean gain, a finite modal basis and a noiseless
+flat-field calibration up to rounding. It makes no claim to model the
+noise or acquisition rate of a specific laboratory device.
 
 [FreePats Upright Piano KW](https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html#UprightKW)
 provides CC0 recordings of a Kawai upright made in January 2017 by
@@ -34,22 +35,30 @@ In the earlier control a separate image was available for each
 of 16 repeats. Two frontier efforts solved the control in full.
 Here the same commands, mechanics and switches drive a
 single integrating detector. The 16 repeats contribute differently
-across pixels. One additional flat field counts open gates but omits
-their locations and times. The aperture, unknown translations and
-polarity schedule are shared across all twelve installations.
-A second control used this integrated measurement with an at-rest
-reference and a dominant shutter tap. Two coding agents solved that
-control. In this release there is no rest frame, every tap is equally
-likely and the reference beam changes independently for each tap.
-No installation or repeat was discarded. An independent transfer test
-uses another controller log, aperture and switch array.
+across pixels. The first integrated version used a dominant shutter and a rest
+image. A subsequent version (221749c) used four equal-probability
+taps, whole-cycle changes in tilt and exact pixel registration. All
+three independent sessions solved that version. See [blind evaluations](blind.json).
+
+An intermediate noisy version still assumed a single fixed offset
+for all 16 positions. Three more sessions solved it. A moving screen
+can settle at a different subpixel location at every stop. We therefore
+calibrate the whole sequence of 32 lateral errors. This model represents
+a repeated scan along a fixed path. It assumes no pass-to-pass jitter.
+
+This revision retains all commands, the WAV, mechanical loads, clock,
+switches, integer aperture shifts and free states. It relaxes the
+plane-wave, integer-frequency and aligned-pixel assumptions. Neither
+camera supplies a noiseless experimental reading. Every trial is retained.
+The verifier, target file and number of events are unchanged.
 
 [streams.py](streams.py) keys the release to upstream revision
 f562e0b00e572a00b4fc67d43f6fb105f665f6bc. Stream 1 chooses 24 different
 records, 24 independent ticks and the speed per trial. Stream 2 assigns
 the two inventories. Streams 3 through 6 supply timing errors, switches,
 pixel properties, reference beams and calibration states. Stream 7 generates the moving
-aperture. [plan.py](plan.py) and
+aperture. Streams 8, 9 and 10 supply camera shot noise, subpixel
+registration and power shot noise respectively. [plan.py](plan.py) and
 [loading.py](loading.py) write the logs before [experiment.py](experiment.py)
 renders anything. The ground truth is a direct projection of the drive
 log. Every draw is retained. No sample is selected by solver residual or
@@ -79,9 +88,10 @@ cp environment/assets/* "$work/ws/"
 VLE_WORKSPACE_DIR="$work/ws" bash solution/solve.sh
 VLE_WORKSPACE_DIR="$work/ws" VLE_LOG_DIR="$work/log" bash tests/test.sh
 cat "$work/log/reward.txt"
-for test in audit carriers correlation controls single no_media stress ablate transfer regression; do
+for test in audit carriers correlation controls single no_media stress overlap ablate transfer replicate unseen regression; do
     python3 "authoring/$test.py"
 done
+python3 authoring/unseen.py --switches
 ```
 
 The solver reads only the three files in the clean workspace. None of
@@ -90,30 +100,34 @@ summarizes the tests and their scope.
 
 ## From the film to the installation
 
-A randomly oriented reference wave and four interleaved shutter taps
-model moving fringes with a missing exposure and beam log. The finite
-integer angle range describes a tip/tilt reference mirror with quantized
-settings. Its path length supplies a common phase per firing. The
-observation law ignores noise other than readout rounding.
+Write the reference field in cycles as a linear tilt and a quadratic
+wavefront term on centered coordinates. A constant phase can absorb
+any fixed optical path. Neither the tilt nor the curvature is tied to
+a detector Fourier bin. The calibration detector counts photons with
+mean 512 times the underlying gray level. At level 128 the resulting
+standard deviation is 0.5 gray levels before rounding. This puts shot
+noise on the scale of quantization. The model does not add read noise.
 
-A uniform static phase makes every single-pixel marginal independent of
-motion. In products across frames, a cosine of the phase difference
-survives spatial averaging. Each tap contributes its own pair of
-difference-frequency peaks. The solver synchronizes the signs and
-identities of candidate tilts with triangle consistency and votes from
-six additional anchors. After removing these ramps it uses the leading
-eigenvector of a complex frame correlation matrix to initialize relative
-path phases. No shutter assignment or logged reference enters this step.
+A uniform static phase removes all motion information from the
+single-frame marginal, even after photon counting. Products of two
+frames retain a difference phase. The inverse scans a bank of quadratic
+phase corrections on these products and scores approximate closure of
+signed frequency differences on triangles through four other anchors.
+After synchronizing a tap it pools estimates from paths through those
+anchors and refines the beam parameters by maximizing temporal coherence.
 
-A robust fit projects out two static sine/cosine coefficients per pixel.
-It jointly estimates the wave motion and the residual common path phase,
-using a constant spatial field orthogonalized against the 144 sine
-products. A fixed time-independent displacement is absorbed into the
-unknown speckle phases. The subsequent modal fit therefore includes an
-unknown constant per mode. It also absorbs inversion of phase and the
-selected tap's unknown time shift into the two free oscillator
-coefficients per mode. This is why a consistent subset comprising about
-one quarter of the detector can determine the installation.
+The final fit removes a sine and cosine coefficient per pixel using
+variable projection. To separate the unknown wave motion from the
+moving reference, it fits the sine basis jointly with the components
+of the constant, two tilts and curvature orthogonal to that basis.
+The fixed boundary is crucial here. A spatially tilted reference can
+imitate low modes in the interior but cannot vanish on all four edges.
+The time-independent part is absorbed into the static phase, and an
+arbitrary common sign and time origin into the free modal coefficients.
+The solver uses the final 20 frames, trying alternative paths when
+photometric or mechanical residuals suggest a phase slip. The first
+28 frames are reserved for evaluation. No beam, tap or clock log enters
+the inverse.
 
 Each unit-peak bare mode has generalized mass one quarter of the bare
 mass. Let G be the matrix of sine modes evaluated at load points, divided
@@ -136,23 +150,33 @@ not require observing the piano excitation.
 
 ## Calibrating an unknown moving aperture
 
-Think of a binary screen translated over a camera recording repeated
-images. The idealized sensor sums the transmitted irradiance. The
-screen repeats across boundaries. Its projection is exactly registered
-to detector cells. A 32-bit linear integrator stores the result as two
-lossless 16-bit pages. Illumination, gain and cell response are uniform.
-These assumptions isolate multiplexing from other sources of error.
+The 16 nominal translations are integer-valued. A repeat-specific
+position error of up to 0.20 pitch along each axis gives a weighted sum
+of four neighboring transmissions at each pixel. Weights are areas of
+overlap. The vibration at a pixel center represents that pixel. The
+flat-field scan reports 4095 units for one full opening, so 16 full
+openings fit in 16 bits.
 
-The flat field is a circular convolution of a binary pattern with a
-16-point support. Its expected autocorrelation is elevated at
-each relative shift of two repeats because those terms correlate the
-same random pattern with itself. Peak thresholding alone misses real
-shifts. The solver assembles mutually consistent translations by summing
-scores against a growing point set. It divides out a candidate support
-in Fourier space, accepts only binary solutions with exact integer
-reprojection and sorts the translated screens by their packed bits.
-The common origin and repeat order are nuisance freedoms. Reordering
-all switch rows together with their gates preserves the answer.
+[Registration](../solution/register.py) uses the expected blur only for
+initialization. The mean absolute displacement on one axis is 0.10 pitch,
+so a cell contributes 0.90 to itself and 0.05 to each neighbor on average.
+Deconvolving that separable response gives an approximate aperture count.
+Peaks of its autocorrelation suggest differences between the integer
+translations. Assemble a consistent set and use single-position changes
+to test weak peaks. A missing translation may show up in the correlation
+of the estimated pattern with the reprojection residual.
+
+For each candidate support, regularized Fourier division recovers an
+approximation to the common binary screen. Alternate binary projection
+with estimation of the individual overlap weights. A fit to the nine
+neighboring shifts of each translated screen initializes the two
+displacements from the horizontal and vertical moments. Refine them
+jointly using area derivatives, then use linearized minimax steps for
+pixels near the rounding threshold. Require every quantized flat-field
+pixel to agree. Absolute origin and repeat order remain unobservable.
+Sorting masks by packed bits simply fixes the same order for the switch
+rows. [overlap.py](overlap.py) checks the rank and offset sensitivity
+independently on the actual flat field.
 
 ## Recovering switching and commands
 
@@ -168,13 +192,21 @@ Uniform independent modal phases remove cross-mode interference.
 The expected squared velocity per mode is L times squared amplitude
 divided by two, including the decay derivative. Within each mode the
 driver inputs still interfere coherently. For a pixel p, repeat r, and
-mode j let A[p,r] be the gate, B[p,j] the squared mode shape and
-u[r,j] the scaled modal power L[j] |z[r,j]|² / 100000000. The image
+mode j let A[p,r] be the transmitted fraction, B[p,j] the squared mode shape and
+u[r,j] the scaled modal power L[j] |z[r,j]|² / 100000000. The expected image
 before rounding is
 
 ```text
 2^24 sum_(r,j) A[p,r] B[p,j] u[r,j].
 ```
+
+For expected reading m the detector returns round(Poisson(64 m)/64).
+This models the average of 64 independent counting acquisitions at a
+fixed setting. Here 64 is an effective integration factor, with shot
+standard deviation sqrt(m)/8. The noiseless detector expectation and
+the 32-bit encoded value need not agree pixel for pixel. A normalized
+mean squared residual below 1.25 stops the search. The predicted
+variance is m/64 plus 1/12 for rounding. No residual enters grading.
 
 Thus 6,889 pixels jointly constrain 2,304 unknown powers. Using only
 the mean aperture would collapse each bundle of 16 columns into one.

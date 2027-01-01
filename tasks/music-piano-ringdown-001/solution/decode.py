@@ -17,39 +17,10 @@ COUNTS = 2**24
 
 
 def recover_shutters(flat):
-    # Estimate the shift-difference set from autocorrelation peaks.
-    a = flat.astype(float)
-    power = abs(np.fft.fft2(a - a.mean())) ** 2
-    ac = np.fft.ifft2(power).real
-    ac[0, 0] = -np.inf
-    seeds = np.array(np.unravel_index(np.argsort(ac.ravel())[::-1][:240], a.shape)).T
-    sfft = np.fft.fft2(a)
-    for i, j in seeds:
-        scores = ac + np.roll(ac, (i, j), (0, 1))
-        for loc in scores.ravel().argsort()[-24:]:
-            conf = scores.copy()
-            points = [(0, 0), (i, j)]
-            for _ in range(14):
-                target = divmod(int(loc), SIDE)
-                points.append(target)
-                conf += np.roll(ac, target, (0, 1))
-                loc = conf.argmax()
-            kernel = np.zeros_like(a)
-            kernel[tuple(np.array(points).T)] = 1
-            H = np.fft.fft2(kernel)
-            est = np.fft.ifft2(sfft / H).real
-            if (
-                np.max(abs(est - np.rint(est))) < 1e-6
-                and est.min() > -1e-6
-                and est.max() < 1.00001
-            ):
-                gates = np.array([np.roll(np.rint(est), p, (0, 1)) for p in points])
-                assert np.array_equal(gates.sum(0), flat)
-                # Repeat order is unobserved. Canonicalize for deterministic search.
-                return np.stack(
-                    sorted(gates, key=lambda x: np.packbits(x.astype("u1")).tobytes())
-                )
-    raise ValueError("Could not reconstruct aperture")
+    import register
+
+    gates, offset = register.estimate(flat)
+    return register.transmit(gates, offset)
 
 
 N = 192
@@ -78,76 +49,108 @@ def project(x):
     return ((S.T @ x @ S) * (2 / N) ** 2).reshape(len(x), -1).T
 
 
-def carrier(y):
-    # Products of two speckle frames retain a difference-frequency
-    # term, even though each image alone has a random phase at every pixel.
-    def pair(anchor):
-        F = np.fft.fft2(y * y[anchor])
-        score = abs(F)
-        score[:, N // 2 :] = 0
-        score[:, 0, N // 2 :] = 0
-        score = score.reshape(len(y), -1)
-        val = np.argpartition(-score, 7, axis=1)[:, :7]
-        peaks = (np.stack(np.unravel_index(val, (N, N)), 2) + N // 2) % N - N // 2
-        weights = np.take_along_axis(score, val, axis=1)
-        order = np.argsort(-weights, axis=1)
-        return np.take_along_axis(peaks, order[:, :, None], axis=1)
-
-    links = pair(-1)
-    # Select a consistent set of signed frequency differences on
-    # triangles through the final frame. Any tap can set the time origin.
-    cand = np.concatenate((links, -links), axis=1)
-    anchor = len(y) - 2
-    ref = pair(anchor)
-    test = cand - links[anchor, 0]
-    score = np.max(
-        np.all(
-            test[:, :, None] == np.concatenate((ref, -ref), axis=1)[:, None, :], axis=-1
-        ),
-        axis=-1,
-    )
-    base = cand[np.arange(len(y)), np.argmax(score, axis=1)]
-    base[-1] = 0
-    base[anchor] = links[anchor, 0]
-    # Additional anchors reject accidental matches and spurious
-    # peaks. The choice of root, common sign and tap are arbitrary.
-    for _ in range(2):
-        votes = np.zeros(cand.shape[:2])
-        for j in range(len(y) - 2, len(y) - 8, -1):
-            test = cand - base[j]
-            ref = pair(j)
-            votes += np.any(
-                np.all(
-                    test[:, :, None] == np.concatenate((ref, -ref), axis=1)[:, None, :],
-                    axis=-1,
-                ),
-                axis=-1,
-            )
-        base = cand[np.arange(len(y)), np.argmax(votes, axis=1)]
-        base[-1] = 0
-    Y, X = np.mgrid[:N, :N]
-    u = (base[:, 0, None, None] * Y + base[:, 1, None, None] * X) * (2 * np.pi / N)
-    C = np.exp(-1j * u)
-    waves = (y * C).reshape(len(y), -1)
-    phasors = np.linalg.eigh(waves @ waves.T.conj())[1][:, -1]
-    phases = np.angle(phasors)
-    return u + phases[:, None, None]
+# Defocus and tilt span smooth fields nearly collinear with the low
+# membrane modes. Work in the orthogonal complement of the sine basis.
+Y0, X0 = (np.indices((N, N)) + 0.5) / N - 0.5
+F0 = np.stack([X0, Y0, X0**2 + Y0**2])
+B0 = np.concatenate([np.ones((1, N, N)), F0])
+R0 = B0 - S @ project(B0).T.reshape(-1, 12, 12) @ S.T
+Q0 = np.linalg.qr(R0.reshape(4, -1).T, mode="reduced")[0].T * N
 
 
-R = 1 - S @ project(np.ones((1, N, N))).reshape(12, 12) @ S.T
-R = R / np.sqrt(np.mean(R**2))
+def carrier(y, rank):
+    from scipy.fft import fft2
+
+    # Search a bank of quadratic phase screens. A real pair product
+    # gives both signs, so only nonnegative curvature need be scanned.
+    size = 256
+    scale = N / size
+    freq = np.arange(-60, 61)
+    templates = np.exp(
+        (-2j * np.pi * np.arange(0, 7, 2)[:, None, None]) * F0[2]
+    ).astype("complex64")
+
+    def peaks(product):
+        z = fft2(templates * product.astype("f"), s=(size, size))
+        s = abs(z[:, freq[:, None], freq])
+        s[0, :60] = 0
+        s[0, 60, :60] = 0
+        out = []
+        for _ in range(7):
+            k, i, j = np.unravel_index(s.argmax(), s.shape)
+            out.append([scale * freq[j], scale * freq[i], 2 * k])
+            s[max(k - 1, 0) : k + 2, max(i - 1, 0) : i + 2, max(j - 1, 0) : j + 2] = 0
+        out = np.array(out)
+        return np.vstack([out, -out])
+
+    a = np.stack([peaks(v * y[-1]) for v in y[:-1]])
+    # Choose a common tap via approximate closure of frequency triangles.
+    refs = []
+    partners = []
+    for j in range(len(a) - 1, len(a) - 5, -1):
+        other = np.stack([peaks(v * y[j]) for v in y[:-1]])
+        partners.append(other)
+        delta = (
+            a[:, :, None, None] - a[j, None, None, :, None] - other[:, None, None, :, :]
+        )
+        match = np.sum((delta / np.array([0.75, 0.75, 2])) ** 2, axis=-1).min(axis=-1)
+        refs.append(np.exp(-match))
+    scores = np.stack(refs)
+    seed = np.argsort(-scores[0].max(1).sum(0)[:7])[rank]
+    ix = scores[0, :, :, seed].argmax(1)
+    for _ in range(3):
+        votes = sum(mat[:, :, k] for mat, k in zip(scores, ix[::-1]))
+        ix = votes.argmax(1)
+    fit = a[np.arange(len(a)), ix]
+    # Pool noisy sub-bin estimates along paths through the other anchors.
+    for _ in range(3):
+        votes = [a]
+        for j, obs in enumerate(partners):
+            votes.append(obs + fit[-j - 1])
+        fields = np.concatenate(votes, axis=1)
+        dist = ((fields - fit[:, None]) / [0.75, 0.75, 2]) ** 2
+        weights = np.exp(-0.6 * dist.sum(-1))
+        fit = np.sum(fields * weights[:, :, None], axis=1) / weights.sum(
+            1, keepdims=True
+        )
+    u = 2 * np.pi * np.vstack([fit, np.zeros(3)]) @ F0.reshape(3, -1)
+    waves = y.reshape(len(y), -1) * np.exp(-1j * u)
+    phases = np.angle(np.linalg.eigh(waves @ waves.T.conj())[1][:, -1])
+    return (u + phases[:, None]).reshape(y.shape)
 
 
-def extract(img):
+def extract(img, rank):
     y = (img.astype(float) - 128) / 100.0
-    c = carrier(y)
+    c = carrier(y, rank)
+    # First refine the coherent component without allowing local phase wraps.
+    center = B0.reshape(4, -1).copy()
+    center[1:] -= center[1:].mean(1, keepdims=True)
+    center /= np.sqrt(np.mean(center**2, 1, keepdims=True))
+
+    def coherence(p):
+        angle = (p.reshape(-1, 4) @ center).reshape(y.shape) + c
+        cos = y * np.cos(angle)
+        sin = y * np.sin(angle)
+        u, v = cos.mean(0), sin.mean(0)
+        return -0.5 * len(y) * (u * u + v * v).sum(), (
+            (u * sin - v * cos).reshape(len(y), -1) @ center.T
+        ).ravel()
+
+    start = minimize(
+        coherence,
+        np.zeros(len(y) * 4),
+        jac=True,
+        method="L-BFGS-B",
+        options=dict(maxiter=12),
+    )
+    c = c + (start.x.reshape(-1, 4) @ center).reshape(y.shape)
     co = np.cos(c)
     si = np.sin(c)
 
     def parts(p):
-        p = p.reshape(len(y), 145)
+        p = p.reshape(len(y), 148)
         v = S @ p[:, :144].reshape(-1, 12, 12) @ S.T
-        z = v + p[:, 144, None, None] * R
+        z = v + (p[:, 144:] @ Q0).reshape(y.shape)
         C = np.cos(z)
         Z = np.sin(z)
         h = co * C - si * Z
@@ -173,24 +176,33 @@ def extract(img):
             w = fixed
         g = w * diff * jac
         result = np.column_stack(
-            ((S.T @ g @ S).reshape(len(y), 144), (R * g).sum((1, 2)))
+            ((S.T @ g @ S).reshape(len(y), 144), g.reshape(len(y), -1) @ Q0.T)
         )
         return 0.5 * len(y) * cost.sum(), result.ravel()
 
-    p = np.zeros((len(y), 145)).ravel()
+    p = np.zeros((len(y), 148)).ravel()
     fixed = None
-    for threshold in (0.2, 0.03, 0.006, 0.0):
+    for threshold in (0.25, 0.05, 0.012, 0.0):
         if not threshold:
-            fixed = (parts(p)[0] ** 2).mean(0) < 0.012**2
+            fixed = (parts(p)[0] ** 2).mean(0) < 0.022**2
+            if not fixed.any():
+                return np.zeros_like(y), np.inf, c
         opt = minimize(fun, p, jac=True, method="L-BFGS-B", options=dict(maxiter=20))
         p = opt.x
     diff, _, z = parts(p)
     z = z - z.mean(0)
-    q = (z * R).mean((1, 2)) / R.mean()
+    q = (
+        np.linalg.lstsq(
+            R0.reshape(4, -1).T,
+            (z - S @ project(z).T.reshape(-1, 12, 12) @ S.T).reshape(len(y), -1).T,
+            rcond=None,
+        )[0].T
+        @ B0.reshape(4, -1)
+    ).reshape(y.shape)
     return (
-        z - q[:, None, None],
+        z - q,
         np.sqrt((diff[:, fixed] ** 2).mean()),
-        c + q[:, None, None],
+        c + q,
     )
 
 
@@ -328,16 +340,17 @@ def atoms(s, shapes, bank):
     return np.stack((q.imag, q.real), axis=1).reshape(288, -1)
 
 
-def fit_window(img, count, stats=None):
-    u, err, _ = extract(img[-count:])
+def fit_window(u, err, beam, stats=None):
     b = project(u)
+    if stats is not None:
+        stats["carrier"] = beam
     candidates = initial(b)
     solutions = []
     for _, speed, offset in candidates[:3]:
         diagnostics = {} if stats is not None else None
         c, m, k, delay, res = refine(b, speed, offset, diagnostics)
         solutions.append((res, c, m, k, delay, diagnostics))
-        if res < 0.015:
+        if res < 0.04:
             break
     res, c, m, k, delay, diagnostics = min(solutions, key=lambda row: row[0])
     if stats is not None:
@@ -351,16 +364,25 @@ def fit_window(img, count, stats=None):
 
 
 def calibrate(img, count=20, stats=None):
-    # The end of the movie has less phase wrapping. If a clock slip
-    # spoils a window, try its shorter suffixes and retain the best fit.
+    # The four shutter taps give independent views. Rerank the initial
+    # triangle hypotheses if no clock and mechanical fit supports one.
     opts = []
-    for n in [count, count - 1, count - 2]:
-        info = {}
-        solution = fit_window(img, n, info)
-        cost = info["residual"] / np.sqrt(n)
+    for rank in range(6):
+        u, err, beam = extract(img[-count:], rank)
+        # Shot noise plus rounding gives about 0.58 gray levels before
+        # the per-pixel nuisance fit. Large errors indicate phase slips.
+        if rank < 5 and (not np.isfinite(err) or err > 0.0065):
+            continue
+        if not np.isfinite(err):
+            continue
+        info = {"anchor_rank": rank + 1}
+        solution = fit_window(u, err, beam, info)
+        cost = info["residual"] / np.sqrt(count)
         opts.append((cost, solution, info))
-        if cost < 0.0025:
+        if cost < 0.009:
             break
+    if not opts:
+        raise ValueError("No consistent fringe trajectory")
     _, best, diagnostics = min(opts, key=lambda row: row[0])
     if stats is not None:
         stats.update(diagnostics)
@@ -639,7 +661,9 @@ def recover(maps, H, obs, prior, rng, stats, shutters):
                         initial_power_mse=float(err),
                         lag=lag,
                     )
-                if abs(diff).max() <= 0.501:
+                # A correct model has unit mean normalized squared error under
+                # photon counting. This is a search stop, not a grading tolerance.
+                if np.mean(diff**2 / (1 / 12 + estimate / 64)) < 1.25:
                     stats.update(searches=calls)
                     return result
         stats.update(searches=calls)
@@ -681,5 +705,6 @@ def solve(root):
 
 
 if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
     root = Path(sys.argv[1])
     (root / "answer.json").write_text(json.dumps(solve(root)) + "\n")
