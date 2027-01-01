@@ -1,0 +1,139 @@
+{
+  "model": "GPT-6 family, separate Codex coding sessions",
+  "setup": "Prompt and inputs only. No web search, no external model API, no answer feedback. Network-isolated Python execution with one CPU, 4 GiB, NumPy, SciPy, Pillow and PyAV. Budget of 12 minutes or 36 Python calls per session.",
+  "integrated_static_reference": {
+    "prompt_sha256": "0e70694c65292b00e7188bcfe785b1270a736d61c6f303e8f38374823a286c65",
+    "files": {
+      "bank.wav": "964cda0443db544dc8fde7a17a9275b78a0c20046c68dcf2c41f3e04485a9bfd",
+      "power.png": "ac241a459a2ee670ff1cc9512092c49e97afcbe06fe7526b6cd03758299f34b2",
+      "decay.avi": "aaa27654c27b066d49456d80fc851886f00569500e15b0611737e82c6619b747"
+    },
+    "attempts": [
+      {
+        "trial": 1,
+        "python_calls": 26,
+        "answer_sha256": "801305cf404ac2ae98f9a2d85fb384e85b2300f7b00bfe64e9d28c285bb162ca",
+        "reward": 1,
+        "triggers": 288,
+        "trials_complete": 12,
+        "record_ids": 288,
+        "per_trial": [
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24
+        ]
+      },
+      {
+        "trial": 2,
+        "python_calls": 33,
+        "answer_sha256": "1137d65b9da2c61dd2ad989f4405d6d6e8986789f2e4cc4b622ad0284c85ca85",
+        "reward": 1,
+        "triggers": 288,
+        "trials_complete": 12,
+        "record_ids": 288,
+        "per_trial": [
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24
+        ]
+      }
+    ]
+  },
+  "submitted": {
+    "prompt_sha256": "0ca25fbfed73bd1ebc5eb1eafa2e858832fabf3810478d3117dbd1ba4e30edd4",
+    "files": {
+      "bank.wav": "964cda0443db544dc8fde7a17a9275b78a0c20046c68dcf2c41f3e04485a9bfd",
+      "power.png": "ac241a459a2ee670ff1cc9512092c49e97afcbe06fe7526b6cd03758299f34b2",
+      "decay.avi": "15e89c645c07816ae6acf61f99ae89c883df19558d61c0aa6e906f5027e2a402"
+    },
+    "attempts": [
+      {
+        "trial": 1,
+        "python_calls": 28,
+        "answer_sha256": "49edce00f848006256bec2fe9804200741d453f347df64e5cd8401dc28d7d37c",
+        "reward": 1,
+        "triggers": 288,
+        "trials_complete": 12,
+        "record_ids": 288,
+        "per_trial": [
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24
+        ]
+      },
+      {
+        "trial": 2,
+        "python_calls": 27,
+        "answer_sha256": "aaa2860d15ca52a9ecfc2eaaf57147e902e2dbbbcf9a3cb6649c3e0aea74610c",
+        "reward": 1,
+        "triggers": 288,
+        "trials_complete": 12,
+        "record_ids": 288,
+        "per_trial": [
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24
+        ]
+      },
+      {
+        "trial": 3,
+        "python_calls": 29,
+        "answer_sha256": "f9ab38d489f6dfe56b6ad22040adc7833a3c4333d28d1f4cac3215b7ca54a07c",
+        "reward": 1,
+        "triggers": 288,
+        "trials_complete": 12,
+        "record_ids": 288,
+        "per_trial": [
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24
+        ]
+      }
+    ]
+  }
+}

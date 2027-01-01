@@ -1,0 +1,206 @@
+[
+  {
+    "pixel_counts": [
+      9127,
+      9267,
+      9327,
+      9143
+    ],
+    "peak_hits_per_tap": [
+      1,
+      7,
+      6,
+      5
+    ],
+    "peak_best": 7,
+    "tracked": 19,
+    "selected_tap": 1
+  },
+  {
+    "pixel_counts": [
+      9276,
+      9170,
+      9215,
+      9203
+    ],
+    "peak_hits_per_tap": [
+      5,
+      4,
+      5,
+      5
+    ],
+    "peak_best": 5,
+    "tracked": 19,
+    "selected_tap": 2
+  },
+  {
+    "pixel_counts": [
+      9226,
+      9154,
+      9232,
+      9252
+    ],
+    "peak_hits_per_tap": [
+      5,
+      3,
+      3,
+      8
+    ],
+    "peak_best": 8,
+    "tracked": 19,
+    "selected_tap": 1
+  },
+  {
+    "pixel_counts": [
+      9136,
+      9197,
+      9381,
+      9150
+    ],
+    "peak_hits_per_tap": [
+      0,
+      4,
+      12,
+      3
+    ],
+    "peak_best": 12,
+    "tracked": 19,
+    "selected_tap": 2
+  },
+  {
+    "pixel_counts": [
+      9141,
+      9367,
+      9126,
+      9230
+    ],
+    "peak_hits_per_tap": [
+      3,
+      12,
+      2,
+      2
+    ],
+    "peak_best": 12,
+    "tracked": 19,
+    "selected_tap": 0
+  },
+  {
+    "pixel_counts": [
+      9173,
+      9268,
+      9213,
+      9210
+    ],
+    "peak_hits_per_tap": [
+      0,
+      7,
+      6,
+      6
+    ],
+    "peak_best": 7,
+    "tracked": 19,
+    "selected_tap": 3
+  },
+  {
+    "pixel_counts": [
+      9094,
+      9163,
+      9306,
+      9301
+    ],
+    "peak_hits_per_tap": [
+      1,
+      8,
+      4,
+      6
+    ],
+    "peak_best": 8,
+    "tracked": 19,
+    "selected_tap": 2
+  },
+  {
+    "pixel_counts": [
+      9271,
+      9354,
+      9009,
+      9230
+    ],
+    "peak_hits_per_tap": [
+      5,
+      6,
+      4,
+      4
+    ],
+    "peak_best": 6,
+    "tracked": 19,
+    "selected_tap": 2
+  },
+  {
+    "pixel_counts": [
+      9057,
+      9201,
+      9403,
+      9203
+    ],
+    "peak_hits_per_tap": [
+      2,
+      3,
+      11,
+      3
+    ],
+    "peak_best": 11,
+    "tracked": 19,
+    "selected_tap": 2
+  },
+  {
+    "pixel_counts": [
+      9203,
+      9262,
+      9136,
+      9263
+    ],
+    "peak_hits_per_tap": [
+      4,
+      8,
+      4,
+      3
+    ],
+    "peak_best": 8,
+    "tracked": 19,
+    "selected_tap": 3
+  },
+  {
+    "pixel_counts": [
+      9220,
+      9107,
+      9224,
+      9313
+    ],
+    "peak_hits_per_tap": [
+      13,
+      3,
+      2,
+      1
+    ],
+    "peak_best": 13,
+    "tracked": 19,
+    "selected_tap": 3
+  },
+  {
+    "pixel_counts": [
+      9299,
+      9049,
+      9233,
+      9283
+    ],
+    "peak_hits_per_tap": [
+      10,
+      0,
+      3,
+      6
+    ],
+    "peak_best": 10,
+    "tracked": 19,
+    "selected_tap": 3
+  }
+]
